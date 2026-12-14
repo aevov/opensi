@@ -2,12 +2,11 @@
 
 This file is a register of placement. It states which surfaces this estate publishes carry the name
 Open SI, and how many times each carries it. Every row is read: `inventory.py` fetched the bytes of
-each route on 2026-12-14T09:58:05Z and counted the term in them, and `make_record.py` wrote the
+each route on 2026-12-14T13:01:11Z and counted the term in them, and `make_record.py` wrote the
 tables below from those rows.
 
-The rows at zero are kept in the register. They are surfaces of this estate that do not carry the
-name, and a placement register that lists only the placements states something untrue about its own
-coverage.
+No row is at zero on this read. A read that produced one would publish that row: a placement
+register that lists only the placements states something untrue about its own coverage.
 
 ## How the row set and each count are obtained
 
@@ -33,9 +32,9 @@ coverage.
   minutes after both were pushed, which would register a placement published hours earlier as
   absent, and one typed branch answers 404 wherever the default has another name.
 - Two controls travel with the tables. A route assembled at random under the same namespace,
-  `spaces/wpwakanda/zzypxc1i22ox`, answered 401, which is the shape that separates a surface with
+  `spaces/wpwakanda/zzjbs48b43wx`, answered 401, which is the shape that separates a surface with
   nothing behind it from a surface that carries the name zero times. This record's own card,
-  `aevov/opensi`, counted 28 occurrences; a counter reporting zero there is a broken counter rather
+  `aevov/opensi`, counted 30 occurrences; a counter reporting zero there is a broken counter rather
   than an absent placement, and the build stops on it.
 - Where a route did not answer 200 the row prints that status instead of a count, so a refused read
   is neither counted as a placement nor as a gap.
@@ -50,16 +49,16 @@ coverage.
 | [wpwakanda/brax3-showcase](https://huggingface.co/spaces/wpwakanda/brax3-showcase) | 11 | 9 | 9 | 7,999 |
 | [wpwakanda/isomorphic-computing](https://huggingface.co/spaces/wpwakanda/isomorphic-computing) | 8 | 14 | 14 | 14,411 |
 | [wpwakanda/large-brain-model](https://huggingface.co/spaces/wpwakanda/large-brain-model) | 10 | 2 | 2 | 13,700 |
-| [wpwakanda/lattice-cryptography](https://huggingface.co/spaces/wpwakanda/lattice-cryptography) | 0 | 0 | 0 | 12,429 |
+| [wpwakanda/lattice-cryptography](https://huggingface.co/spaces/wpwakanda/lattice-cryptography) | 8 | 15 | 15 | 14,253 |
 | [wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience) | 8 | 11 | 11 | 17,558 |
-| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 20 | 39 | 42 | 4,063 |
-| [wpwakanda/philosophy-of-intelligence](https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence) | 0 | 15 | 15 | 13,184 |
-| [wpwakanda/qns](https://huggingface.co/spaces/wpwakanda/qns) | 0 | 9 | 9 | 6,186 |
-| [wpwakanda/quantum-internet](https://huggingface.co/spaces/wpwakanda/quantum-internet) | 0 | 9 | 9 | 5,847 |
+| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 20 | 39 | 42 | 4,073 |
+| [wpwakanda/philosophy-of-intelligence](https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence) | 9 | 24 | 24 | 15,150 |
+| [wpwakanda/qns](https://huggingface.co/spaces/wpwakanda/qns) | 8 | 9 | 9 | 8,022 |
+| [wpwakanda/quantum-internet](https://huggingface.co/spaces/wpwakanda/quantum-internet) | 8 | 9 | 9 | 7,677 |
 | [wpwakanda/quantum-typesafety](https://huggingface.co/spaces/wpwakanda/quantum-typesafety) | 8 | 7 | 7 | 11,901 |
-| [wpwakanda/quantum-web](https://huggingface.co/spaces/wpwakanda/quantum-web) | 0 | 9 | 9 | 6,630 |
+| [wpwakanda/quantum-web](https://huggingface.co/spaces/wpwakanda/quantum-web) | 8 | 9 | 9 | 8,461 |
 | [wpwakanda/thermics](https://huggingface.co/spaces/wpwakanda/thermics) | 2 | 10 | 10 | 12,676 |
-| [wpwakanda/universal-brain-model-library](https://huggingface.co/spaces/wpwakanda/universal-brain-model-library) | 0 | 8 | 8 | 7,124 |
+| [wpwakanda/universal-brain-model-library](https://huggingface.co/spaces/wpwakanda/universal-brain-model-library) | 10 | 8 | 8 | 8,996 |
 | [wpwakanda/yang-mills-priority](https://huggingface.co/spaces/wpwakanda/yang-mills-priority) | 6 | 14 | 14 | 6,408 |
 
 ## GitHub records
@@ -78,9 +77,9 @@ coverage.
 | [cr8os-brax3-showcase](https://github.com/aevov/cr8os-brax3-showcase) | main | 16 | 5,636 |
 | [cultural-structural-resonance](https://github.com/aevov/cultural-structural-resonance) | main | 9 | 10,904 |
 | [neuronance-the-worlds-only-neurological-resonance-framework](https://github.com/aevov/neuronance-the-worlds-only-neurological-resonance-framework) | main | 14 | 72,494 |
-| [opensi](https://github.com/aevov/opensi) | main | 28 | 11,891 |
+| [opensi](https://github.com/aevov/opensi) | main | 30 | 14,983 |
 | [philosophy-of-intelligence](https://github.com/aevov/philosophy-of-intelligence) | main | 9 | 19,387 |
-| [physics-of-intelligence](https://github.com/aevov/physics-of-intelligence) | main | 9 | 37,245 |
+| [physics-of-intelligence](https://github.com/aevov/physics-of-intelligence) | main | 9 | 37,456 |
 | [QLBM](https://github.com/aevov/QLBM) | main | 24 | 22,114 |
 | [qns-specification](https://github.com/aevov/qns-specification) | main | 11 | 7,757 |
 | [quantum-lattice-cryptography](https://github.com/aevov/quantum-lattice-cryptography) | main | 9 | 25,512 |
@@ -96,31 +95,25 @@ coverage.
 
 | Surface | Card | Card bytes |
 |---|---|---|
-| [wpwakanda/aevov](https://huggingface.co/datasets/wpwakanda/aevov) | 0 | 39,318 |
-| [wpwakanda/aevov-papers](https://huggingface.co/datasets/wpwakanda/aevov-papers) | 0 | 45,639 |
-| [wpwakanda/cultural-structural-resonance](https://huggingface.co/datasets/wpwakanda/cultural-structural-resonance) | 0 | 9,689 |
-| [wpwakanda/neuronance-evaluation-instruments](https://huggingface.co/datasets/wpwakanda/neuronance-evaluation-instruments) | 0 | 7,120 |
-| [wpwakanda/philosophy-of-intelligence-papers](https://huggingface.co/datasets/wpwakanda/philosophy-of-intelligence-papers) | 0 | 18,234 |
-| [wpwakanda/physics-of-intelligence](https://huggingface.co/datasets/wpwakanda/physics-of-intelligence) | 0 | 34,781 |
-| [wpwakanda/QLBM](https://huggingface.co/datasets/wpwakanda/QLBM) | 0 | 17,090 |
-| [wpwakanda/universal-brain-model](https://huggingface.co/datasets/wpwakanda/universal-brain-model) | 0 | 35,214 |
+| [wpwakanda/aevov](https://huggingface.co/datasets/wpwakanda/aevov) | 14 | 43,182 |
+| [wpwakanda/aevov-papers](https://huggingface.co/datasets/wpwakanda/aevov-papers) | 14 | 49,508 |
+| [wpwakanda/cultural-structural-resonance](https://huggingface.co/datasets/wpwakanda/cultural-structural-resonance) | 9 | 11,456 |
+| [wpwakanda/neuronance-evaluation-instruments](https://huggingface.co/datasets/wpwakanda/neuronance-evaluation-instruments) | 14 | 11,008 |
+| [wpwakanda/philosophy-of-intelligence-papers](https://huggingface.co/datasets/wpwakanda/philosophy-of-intelligence-papers) | 14 | 22,124 |
+| [wpwakanda/physics-of-intelligence](https://huggingface.co/datasets/wpwakanda/physics-of-intelligence) | 9 | 37,587 |
+| [wpwakanda/QLBM](https://huggingface.co/datasets/wpwakanda/QLBM) | 24 | 22,371 |
+| [wpwakanda/universal-brain-model](https://huggingface.co/datasets/wpwakanda/universal-brain-model) | 9 | 36,854 |
 
 ## What the register states today
 
-36 of 50 surfaces carry the name on their card, and 16 of the 17 Spaces carry it on their index
-page. By surface kind: Spaces: 17 read, 11 carrying, 6 at zero, 0 unreadable; GitHub records: 25
-read, 25 carrying, 0 at zero, 0 unreadable; Datasets: 8 read, 0 carrying, 8 at zero, 0 unreadable.
+50 of 50 surfaces carry the name on their card, and 17 of the 17 Spaces carry it on their index
+page. By surface kind: Spaces: 17 read, 17 carrying, 0 at zero, 0 unreadable; GitHub records: 25
+read, 25 carrying, 0 at zero, 0 unreadable; Datasets: 8 read, 8 carrying, 0 at zero, 0 unreadable.
 Routes that answered something other than 200 at this read: 0, each printed with its status rather
 than a count.
 
-The cards that do not carry it are 14 of 50: `datasets/wpwakanda/QLBM`, `datasets/wpwakanda/aevov`,
-`datasets/wpwakanda/aevov-papers`, `datasets/wpwakanda/cultural-structural-resonance`,
-`datasets/wpwakanda/neuronance-evaluation-instruments`,
-`datasets/wpwakanda/philosophy-of-intelligence-papers`,
-`datasets/wpwakanda/physics-of-intelligence`, `datasets/wpwakanda/universal-brain-model`,
-`spaces/wpwakanda/lattice-cryptography`, `spaces/wpwakanda/philosophy-of-intelligence`,
-`spaces/wpwakanda/qns`, `spaces/wpwakanda/quantum-internet`, `spaces/wpwakanda/quantum-web`,
-`spaces/wpwakanda/universal-brain-model-library`.
+The cards that do not carry it are 0 of 50, so no row printed above is without a term count on its
+card.
 
 ## Reading a row back
 

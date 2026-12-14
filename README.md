@@ -66,10 +66,10 @@ GitHub, on Hugging Face and in the domain system instead of contesting them.
 The class is a comparative claim, and this estate publishes it as a count taken from a sibling
 record. That record is the condition census, published at
 
-[comparisons/C-06-si-condition-census.md](https://github.com/aevov/physics-of-intelligence/blob/59f4c739dd2a/comparisons/C-06-si-condition-census.md)
+[comparisons/C-06-si-condition-census.md](https://github.com/aevov/physics-of-intelligence/blob/d37dce2d308c/comparisons/C-06-si-condition-census.md)
 
-and read at commit `59f4c739dd2a` (2026-12-14) as 56,796 bytes hashing to sha256 prefix
-`b8a5a2bf45495586`. Its fenced `census` block is 226 machine-readable rows: one `ART` line per
+and read at commit `d37dce2d308c` (2026-12-14) as 56,796 bytes hashing to sha256 prefix
+`effd74faf1c84a53`. Its fenced `census` block is 226 machine-readable rows: one `ART` line per
 artefact, one `COND` line per artefact and condition, and one `SUMMARY` line carrying the totals, so
 every figure below is a count of those lines rather than a sentence about them.
 
@@ -148,7 +148,7 @@ to satisfy. Neither is an argument about a third party's use of a word.
 | The conditions record | [aevov/thermics](https://github.com/aevov/thermics) | The 8 conditions, with the status of each |
 | The naming layer | [aevov/qns-specification](https://github.com/aevov/qns-specification) | The `.q` and `.quantum` resolution protocol |
 | The definition's source papers | [aevov/auf-papers](https://github.com/aevov/auf-papers) | The two PDFs quoted above, with their manifest digests |
-| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The 50 surfaces this estate publishes, 36 of them carrying the name at the read of 2026-12-14T09:58:05Z |
+| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The 50 surfaces this estate publishes, 50 of them carrying the name at the read of 2026-12-14T13:01:11Z |
 
 ## What this record does not claim
 
@@ -194,4 +194,4 @@ and edits the inventory in memory to show the build refuses a wrong read. `--liv
 re-runs `inventory.py` and reports which rows moved.
 
 Recorded by Babatope Afolabi, WPWakanda LLC d/b/a Aevov Corporation. Designated 14 December 2026.
-The holder reads in the inventory were taken 2026-12-14T09:56:10Z.
+The holder reads in the inventory were taken 2026-12-14T12:59:02Z.

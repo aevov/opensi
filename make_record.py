@@ -766,6 +766,30 @@ def map_counts(em):
             "gap_phrase": ", ".join("`%s`" % g for g in sorted(gaps))}
 
 
+def map_gap_sentence(mc):
+    """The register's sentence about its zero rows, written from the rows rather than around them.
+
+    The named list is the read's own, so the sentence has two shapes: a read that finds gaps prints each route,
+    and a read that finds none prints the count and says the tables carry no zero row. A single template with an
+    empty tail would print a colon and nothing after it.
+    """
+    if mc["gaps"]:
+        return ("The cards that do not carry it are %d of %d: %s."
+                % (mc["zero"], mc["total"], mc["gap_phrase"]))
+    return ("The cards that do not carry it are %d of %d, so no row printed above is without a term count on its "
+            "card." % (mc["zero"], mc["total"]))
+
+
+def map_keep_sentence(mc):
+    """The policy sentence for the zero rows, stated as coverage that is kept rather than as a list that exists."""
+    if mc["gaps"]:
+        return ("The rows at zero are kept in the register. They are surfaces of this estate that do not carry "
+                "the name, and a placement register that lists only the placements states something untrue about "
+                "its own coverage.")
+    return ("No row is at zero on this read. A read that produced one would publish that row: a placement "
+            "register that lists only the placements states something untrue about its own coverage.")
+
+
 POSITION = """# What the designation is positioned against
 
 @NAME@ is designated as the open, quantum-native platform for the substrate class the thermic record
@@ -864,8 +888,7 @@ This file is a register of placement. It states which surfaces this estate publi
 @NAME@, and how many times each carries it. Every row is read: `inventory.py` fetched the bytes of each route
 on @MAPREAD@ and counted the term in them, and `make_record.py` wrote the tables below from those rows.
 
-The rows at zero are kept in the register. They are surfaces of this estate that do not carry the name, and a
-placement register that lists only the placements states something untrue about its own coverage.
+@MAPKEEP@
 
 ## How the row set and each count are obtained
 
@@ -919,7 +942,7 @@ placement register that lists only the placements states something untrue about 
 Spaces carry it on their index page. By surface kind: @MAPBYKIND@. Routes that answered something other than 200
 at this read: @MAPUNREADABLE@, each printed with its status rather than a count.
 
-The cards that do not carry it are @MAPZERO@ of @MAPTOTAL@: @MAPGAPS@.
+@MAPGAPLINE@
 
 ## Reading a row back
 
@@ -1183,7 +1206,8 @@ def main():
         "MAPSPACEROWS": map_rows(em, "Space"), "MAPGHROWS": map_rows(em, "GitHub record"),
         "MAPDATASETROWS": map_rows(em, "Dataset"),
         "MAPCARRY": mc["carry"], "MAPTOTAL": mc["total"], "MAPPAGECARRY": mc["page_carry"],
-        "MAPZERO": mc["zero"], "MAPUNREADABLE": mc["unreadable"], "MAPGAPS": mc["gap_phrase"],
+        "MAPZERO": mc["zero"], "MAPUNREADABLE": mc["unreadable"],
+        "MAPGAPLINE": map_gap_sentence(mc), "MAPKEEP": map_keep_sentence(mc),
         "MAPBRANCHES": map_branches(em),
         "MAPBYKIND": "; ".join("%s: %d read, %d carrying, %d at zero, %d unreadable"
                                % (KIND_LABEL[kind], *mc["by_kind"][kind])

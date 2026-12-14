@@ -67,11 +67,11 @@
     "stated": 0
    }
   },
-  "pin": "59f4c739dd2a397ee9cd280d04985f11a52bbfe2",
+  "pin": "d37dce2d308c3df119fa7cf6f75f2d7107ad790c",
   "repo": "aevov/physics-of-intelligence",
-  "sha": "b8a5a2bf45495586c2dd05715f3d455d495cede47c2d9fd2d53a48eef911d63c",
-  "sha16": "b8a5a2bf45495586",
-  "short": "59f4c739dd2a",
+  "sha": "effd74faf1c84a538888ea75b2b06589a62a91963c4a498c920ff24acbadc54b",
+  "sha16": "effd74faf1c84a53",
+  "short": "d37dce2d308c",
   "third_artefacts": 23,
   "third_cells": 184,
   "third_none": 127,
@@ -170,12 +170,12 @@
  "dns_control": [
   {
    "a": [],
-   "label": "zzkmh204gpx.com",
+   "label": "zzvtt6vtulx.com",
    "resolved": false
   },
   {
    "a": [],
-   "label": "zzt8oq2akjx.io",
+   "label": "zzsjkbeso5x.io",
    "resolved": false
   }
  ],
@@ -192,7 +192,7 @@
   "control": {
    "bytes": 0,
    "http": 401,
-   "route": "spaces/wpwakanda/zzypxc1i22ox"
+   "route": "spaces/wpwakanda/zzjbs48b43wx"
   },
   "index_bytes": 118821,
   "index_http": 200,
@@ -221,8 +221,8 @@
    "spaces/wpwakanda/yang-mills-priority"
   ],
   "positive": "aevov/opensi",
-  "positive_hits": 28,
-  "read_at": "2026-12-14T09:58:05Z",
+  "positive_hits": 30,
+  "read_at": "2026-12-14T13:01:11Z",
   "rows": [
    {
     "card_bytes": 14029,
@@ -459,11 +459,11 @@
     "source": "index"
    },
    {
-    "card_bytes": 11891,
-    "card_hits": 28,
+    "card_bytes": 14983,
+    "card_hits": 30,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "f5febc658ab3b3e829b7078717ce7a9c9d3b43ec8fe19aa8ad38dc2bee61dc1b",
+    "card_sha": "dc0cb8bef8dddb817136b68f1a555a8cc08dcc1181d6cb86ac0db995fa551f0b",
     "card_url": "https://raw.githubusercontent.com/aevov/opensi/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -495,11 +495,11 @@
     "source": "index"
    },
    {
-    "card_bytes": 37245,
+    "card_bytes": 37456,
     "card_hits": 9,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "4a3f3f003cfb94646351a51b33883799f3ed115a2d02a524ff303120945400fc",
+    "card_sha": "c54a6ed5c0e24b803078e0880b4edc6f82d52d0f59d0dcdbed7d323e41dffd24",
     "card_url": "https://raw.githubusercontent.com/aevov/physics-of-intelligence/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -675,11 +675,11 @@
     "source": "index"
    },
    {
-    "card_bytes": 17090,
-    "card_hits": 0,
+    "card_bytes": 22371,
+    "card_hits": 24,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "85eb3abdcb782ff5d9734fb2fa30023c0d07abfc731f6c5baffb79f0eea86865",
+    "card_sha": "e25a08f7b3e43a6dd72aff41f5d6f3e77e60fd1b3e9bc7ffb5f64c6271f21d07",
     "card_url": "https://huggingface.co/datasets/wpwakanda/QLBM/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -693,11 +693,11 @@
     "source": "index"
    },
    {
-    "card_bytes": 39318,
-    "card_hits": 0,
+    "card_bytes": 43182,
+    "card_hits": 14,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "2007a6bcf581b4b8a305124bbafbaa9d7188167bca6274b28674756568fd4667",
+    "card_sha": "fc8d1d41c850b6e1fbc6afcb14a9fe8020aff66f34f00c4d24e4e6f4c4965ad8",
     "card_url": "https://huggingface.co/datasets/wpwakanda/aevov/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -711,11 +711,11 @@
     "source": "index"
    },
    {
-    "card_bytes": 45639,
-    "card_hits": 0,
+    "card_bytes": 49508,
+    "card_hits": 14,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "f6eb19de39fada7bd491b7ed8dbd4b4cf3dbc36357ada16aeeaa291e1576f94e",
+    "card_sha": "61fe92240e4497ac276cc484292038d9628f7c6bb65904a203094c933e91a19d",
     "card_url": "https://huggingface.co/datasets/wpwakanda/aevov-papers/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -729,11 +729,11 @@
     "source": "index"
    },
    {
-    "card_bytes": 9689,
-    "card_hits": 0,
+    "card_bytes": 11456,
+    "card_hits": 9,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "8b3f8cfc0a4bf912bc7eb1b68bdad096a9cc4e1138b8939c01f8603318f26db4",
+    "card_sha": "cab761b986041dc53b82933c2ba95aeeb84eb7bb1b8d6c3e9c4ebcb5935ac9e9",
     "card_url": "https://huggingface.co/datasets/wpwakanda/cultural-structural-resonance/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -747,11 +747,11 @@
     "source": "index"
    },
    {
-    "card_bytes": 7120,
-    "card_hits": 0,
+    "card_bytes": 11008,
+    "card_hits": 14,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "4eb05bfd0b8d43e5a180239cf26f9f3cf734686a81431425ceedee07db704401",
+    "card_sha": "9b9782ba887a6181244c7da09fda431bf19be5d5fa91c5d343305cee77cc6a2a",
     "card_url": "https://huggingface.co/datasets/wpwakanda/neuronance-evaluation-instruments/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -765,11 +765,11 @@
     "source": "index"
    },
    {
-    "card_bytes": 18234,
-    "card_hits": 0,
+    "card_bytes": 22124,
+    "card_hits": 14,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "5f9d8259f29cb0eda3226869138e257199bd3f5f7feef6213ad3ac5ea399b118",
+    "card_sha": "4da53184a897302c1385af0ff1d0823021a69d4517eee00c30ff5cb1b322de42",
     "card_url": "https://huggingface.co/datasets/wpwakanda/philosophy-of-intelligence-papers/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -783,11 +783,11 @@
     "source": "index"
    },
    {
-    "card_bytes": 34781,
-    "card_hits": 0,
+    "card_bytes": 37587,
+    "card_hits": 9,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "2cac3271a23d031007821ff054b23953d86efb9a829f205c0f600b10556feec8",
+    "card_sha": "1f58c21974e05fe42289590c5f42c5bf04bc3aeff3d87d2e0d1a1285a73e8e70",
     "card_url": "https://huggingface.co/datasets/wpwakanda/physics-of-intelligence/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -801,11 +801,11 @@
     "source": "index"
    },
    {
-    "card_bytes": 35214,
-    "card_hits": 0,
+    "card_bytes": 36854,
+    "card_hits": 9,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "862e426d3ec2b0e86ea33104472518a18b3b947de7f66417e95d066d728a5567",
+    "card_sha": "d1797f083f479019c5408bf2448e79f9366bae35645676be4634abdb2afefa10",
     "card_url": "https://huggingface.co/datasets/wpwakanda/universal-brain-model/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -919,21 +919,21 @@
     "source": "index"
    },
    {
-    "card_bytes": 12429,
-    "card_hits": 0,
+    "card_bytes": 14253,
+    "card_hits": 8,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "18185961328462aab764d9fa494a6686282b470d5f769deb8f6257e0dea65336",
+    "card_sha": "a5f1b9b5011046fc7727d539cfbc76c9cd1cf884e2cb92e4345b9cf79f6b82c8",
     "card_url": "https://huggingface.co/spaces/wpwakanda/lattice-cryptography/raw/main/README.md",
     "kind": "Space",
-    "page_bytes": 31137,
-    "page_hits": 0,
+    "page_bytes": 33464,
+    "page_hits": 15,
     "page_http": 200,
-    "page_sha": "d85db8a8f0b49e8d54886e28c8ced2663336af0620e88ffbbe51cdf43750d05b",
+    "page_sha": "7e7543aaa615743650ae7ed72aa121079409c2f08cc1d77c18a219d63ea6143e",
     "page_url": "https://huggingface.co/spaces/wpwakanda/lattice-cryptography/raw/main/index.html",
     "route": "spaces/wpwakanda/lattice-cryptography",
-    "served_bytes": 31238,
-    "served_hits": 0,
+    "served_bytes": 33565,
+    "served_hits": 15,
     "served_http": 200,
     "served_url": "https://wpwakanda-lattice-cryptography.static.hf.space/",
     "source": "index"
@@ -959,17 +959,17 @@
     "source": "index"
    },
    {
-    "card_bytes": 4063,
+    "card_bytes": 4073,
     "card_hits": 20,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "11a524a3b1ab6bd1879cd88340a742df52f0502bcfc64b0d852c7716ca5c2152",
+    "card_sha": "0a1dda937cea856dad0ec7f2e7867b16dd7ac4d24593406c7a333643ef0e856c",
     "card_url": "https://huggingface.co/spaces/wpwakanda/opensi/raw/main/README.md",
     "kind": "Space",
     "page_bytes": 17212,
     "page_hits": 39,
     "page_http": 200,
-    "page_sha": "a0e184e758e329ab08a47d5e5c3b88792501a5396eab88b7dec01aff93596b58",
+    "page_sha": "54aa0caba632e41a3d88e3f6a30a3fda72b8d4c76382fd5582054088a25b3041",
     "page_url": "https://huggingface.co/spaces/wpwakanda/opensi/raw/main/index.html",
     "route": "spaces/wpwakanda/opensi",
     "served_bytes": 17774,
@@ -979,37 +979,37 @@
     "source": "index"
    },
    {
-    "card_bytes": 13184,
-    "card_hits": 0,
+    "card_bytes": 15150,
+    "card_hits": 9,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "77fcce81b750279565d062f86c5cf71cf0ae95d56db97afeda2cd296b9e5c66b",
+    "card_sha": "bdf913d2da72e536d33fabf581fe012ecd119a7c1e09293f2fa3b7149bf209c2",
     "card_url": "https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence/raw/main/README.md",
     "kind": "Space",
-    "page_bytes": 43353,
-    "page_hits": 15,
+    "page_bytes": 45636,
+    "page_hits": 24,
     "page_http": 200,
-    "page_sha": "a039808d091b661571eaf1962b2eb3b403a1a64cac6e5e9f82d47b70d0a26d38",
+    "page_sha": "2fa6fba88886d9cecda8f656cc2287d0da002585b72fa40a26d192dc8c6288d6",
     "page_url": "https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence/raw/main/index.html",
     "route": "spaces/wpwakanda/philosophy-of-intelligence",
-    "served_bytes": 43454,
-    "served_hits": 15,
+    "served_bytes": 45737,
+    "served_hits": 24,
     "served_http": 200,
     "served_url": "https://wpwakanda-philosophy-of-intelligence.static.hf.space/",
     "source": "index"
    },
    {
-    "card_bytes": 6186,
-    "card_hits": 0,
+    "card_bytes": 8022,
+    "card_hits": 8,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "90721115171453c82d57d9eac35e60b0309ad1de4a53de5159c58aac36258f49",
+    "card_sha": "8e9a85e6c69b6cfee8486e9177c1ef2480808ed811e27a32f58ba4b02ee15e14",
     "card_url": "https://huggingface.co/spaces/wpwakanda/qns/raw/main/README.md",
     "kind": "Space",
     "page_bytes": 21541,
     "page_hits": 9,
     "page_http": 200,
-    "page_sha": "f8a1fcc714c99b8871bc236711eb1e21ac5edba888b0db1300b44b52be5fab66",
+    "page_sha": "b0a53f80457b9e8429f603349ac5adf0a3b957dc4494d653488debce2e660901",
     "page_url": "https://huggingface.co/spaces/wpwakanda/qns/raw/main/index.html",
     "route": "spaces/wpwakanda/qns",
     "served_bytes": 21642,
@@ -1019,17 +1019,17 @@
     "source": "index"
    },
    {
-    "card_bytes": 5847,
-    "card_hits": 0,
+    "card_bytes": 7677,
+    "card_hits": 8,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "797a99e597aa4f2b6c7804c90ec59e97bb1344bf5b037cc492300f894ecef5ca",
+    "card_sha": "85c4570ac4e3de042f42d900df550b0751dcce4aa4ad267926c6a7ea3eeccbf2",
     "card_url": "https://huggingface.co/spaces/wpwakanda/quantum-internet/raw/main/README.md",
     "kind": "Space",
     "page_bytes": 20605,
     "page_hits": 9,
     "page_http": 200,
-    "page_sha": "7d8453337a4a3882e64d839eccb248ae56afcc536b759af10207b1518da0170c",
+    "page_sha": "1657835635c56425d89d81ba308ff3727e48c01dbbffcf5f1415eed3fa5f21ca",
     "page_url": "https://huggingface.co/spaces/wpwakanda/quantum-internet/raw/main/index.html",
     "route": "spaces/wpwakanda/quantum-internet",
     "served_bytes": 20706,
@@ -1043,13 +1043,13 @@
     "card_hits": 8,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "87038bd4560294f4fa35621b91b231d01e02a45f57009ba4a5de634c37777157",
+    "card_sha": "2783e2856f2b7a234382666953db13fb5a12071783600b419a0f550944f335ad",
     "card_url": "https://huggingface.co/spaces/wpwakanda/quantum-typesafety/raw/main/README.md",
     "kind": "Space",
     "page_bytes": 33228,
     "page_hits": 7,
     "page_http": 200,
-    "page_sha": "03e660ea8163679645bac59afa27b46a337cf303ed3cbca23f2c549effa6b35d",
+    "page_sha": "31b4c2da1ddc663789f0f44c2ae21ab6d53c4ac17783058c893ded77b1448d55",
     "page_url": "https://huggingface.co/spaces/wpwakanda/quantum-typesafety/raw/main/index.html",
     "route": "spaces/wpwakanda/quantum-typesafety",
     "served_bytes": 33329,
@@ -1059,17 +1059,17 @@
     "source": "index"
    },
    {
-    "card_bytes": 6630,
-    "card_hits": 0,
+    "card_bytes": 8461,
+    "card_hits": 8,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "0a169534a7e95d2bea61d1e4d7fb7056a3dbdfd55a7e5e4d52a033fe7498ae33",
+    "card_sha": "518594a829ebc6399d0e2d5695168d423baf876b243e9afcfd27cd9b085464b8",
     "card_url": "https://huggingface.co/spaces/wpwakanda/quantum-web/raw/main/README.md",
     "kind": "Space",
     "page_bytes": 21533,
     "page_hits": 9,
     "page_http": 200,
-    "page_sha": "f583dadfcb8ce7ddf8d552f0f879e8c6aa9fa979b4675d5dd1cabd29a300c292",
+    "page_sha": "79f86dec98c8feb1a3193a8aca7ee0dbcdbb7fc2d2e565d19415d0668c7a930a",
     "page_url": "https://huggingface.co/spaces/wpwakanda/quantum-web/raw/main/index.html",
     "route": "spaces/wpwakanda/quantum-web",
     "served_bytes": 21634,
@@ -1099,17 +1099,17 @@
     "source": "index"
    },
    {
-    "card_bytes": 7124,
-    "card_hits": 0,
+    "card_bytes": 8996,
+    "card_hits": 10,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "55e535e807274ac5c40c2e247fc66f7d45bbdcef38512e2852d02909c63aa640",
+    "card_sha": "2302887264b7b62a43e68ede02086ff27836c60013e47c55d7d425287d4b55a8",
     "card_url": "https://huggingface.co/spaces/wpwakanda/universal-brain-model-library/raw/main/README.md",
     "kind": "Space",
     "page_bytes": 21039,
     "page_hits": 8,
     "page_http": 200,
-    "page_sha": "1a8adcda22de1b9237dbd577182cf3b5939c3fb477f08bde0b81a7f9a977c5f2",
+    "page_sha": "2aa6a1a1a4c0ee94ecf2065d5c5cba8216bc1eb92b3ca8b853c528c9ff2114be",
     "page_url": "https://huggingface.co/spaces/wpwakanda/universal-brain-model-library/raw/main/index.html",
     "route": "spaces/wpwakanda/universal-brain-model-library",
     "served_bytes": 21140,
@@ -1123,13 +1123,13 @@
     "card_hits": 6,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "e643a46464ced2c54ea9eadc5b002e285b3dfc0704712b8d898a2dfc0a530900",
+    "card_sha": "f419055870eefedae0d1369939514c7bbf70145050f2848edfe03c18dd85079a",
     "card_url": "https://huggingface.co/spaces/wpwakanda/yang-mills-priority/raw/main/README.md",
     "kind": "Space",
     "page_bytes": 37859,
     "page_hits": 14,
     "page_http": 200,
-    "page_sha": "4a36f78e050538aa5e7b506b8bf5f6c2f26d3ca6cb67d52f7bc59d654e6be357",
+    "page_sha": "ea00853169cc6ab15da433734239e38715ec0b10cfaa0fec9a07229719fb85e3",
     "page_url": "https://huggingface.co/spaces/wpwakanda/yang-mills-priority/raw/main/index.html",
     "route": "spaces/wpwakanda/yang-mills-priority",
     "served_bytes": 38444,
@@ -1179,7 +1179,7 @@
    "control": true,
    "host": "huggingface.co",
    "http": 401,
-   "route": "spaces/wpwakanda/zzja92ujzq4",
+   "route": "spaces/wpwakanda/zzjzlnzdo8e",
    "taken": false
   },
   {
@@ -1359,7 +1359,7 @@
     "https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf",
     "https://github.com/openai/NavierStokesAndEuler"
    ],
-   "bytes": 407149,
+   "bytes": 407148,
    "date": "September 8, 2026",
    "date_iso": "2026-09-08",
    "http": 200,
@@ -1437,7 +1437,7 @@
    "rdap": 0
   }
  ],
- "read_at": "2026-12-14T09:56:10Z",
+ "read_at": "2026-12-14T12:59:02Z",
  "resolver": {
   "hosts": [
    {
@@ -1505,9 +1505,9 @@
    "control": [],
    "delegated": true,
    "ns": [
-    "b.gtld-servers.net.",
-    "k.gtld-servers.net.",
-    "a.gtld-servers.net."
+    "a.gtld-servers.net.",
+    "h.gtld-servers.net.",
+    "m.gtld-servers.net."
    ],
    "tld": "com"
   },
@@ -1515,8 +1515,8 @@
    "control": [],
    "delegated": true,
    "ns": [
+    "v0n0.nic.ai.",
     "v0n2.nic.ai.",
-    "v0n3.nic.ai.",
     "v2n0.nic.ai."
    ],
    "tld": "ai"

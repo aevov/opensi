@@ -34,6 +34,16 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECORDS = ["README.md", "NAME-INVENTORY.md", "POSITION.md", "STATUS.md", "ESTATE-MAP.md"]
 SOURCE_CLONES = ["thermics-repo", "auf-papers", "qns-specification", "physics-of-intelligence"]
+# This record's own row in the placement register. The generator refuses a build whose own card counts no
+# occurrence of the term, so the sensitivity edits below change some other row's read instead.
+OWN_ROUTE = "aevov/opensi"
+# The clause the generator writes when the read produces no zero row, matched on its own words so the cell asks
+# whether the file states the coverage rather than whether a number prints.
+NO_GAP_PHRASE = "so no row printed above is without a term count on its card"
+# The register's policy sentence on its own zero rows. It has two shapes because the coverage it describes is a
+# read's state, so the cell can require the one the rows give rather than accept either.
+KEEP_GAP_PHRASE = "The rows at zero are kept in the register"
+KEEP_NONE_PHRASE = "No row is at zero on this read"
 FAILS = []
 
 
@@ -323,16 +333,32 @@ def map_cells():
     report("map:by-kind", phrase in tflat, "per-kind counts published as the rows add up" if phrase in tflat
            else "the by-kind sentence disagrees with the tables")
     # Each name is a backticked route, so the list is harvested token by token: a route can carry a period
-    # (aevov/wakanda-tech-3.0) and a capture that stops at the first one reads a truncated name.
-    m = re.search(r"The cards that do not carry it are (\d+) of \d+: ((?:`[^`]+`)(?:, ?`[^`]+`)*)\.", tflat)
-    published_gaps = sorted(set(re.findall(r"`([^`]+)`", m.group(2)))) if m else None
+    # (aevov/wakanda-tech-3.0) and a capture that stops at the first one reads a truncated name. The sentence has
+    # two published shapes, and the cell asks for the one the read produced, so a file that kept the old list
+    # after the gaps closed fails here rather than passing on a number that still prints.
+    m_list = re.search(r"The cards that do not carry it are (\d+) of (\d+): "
+                       r"((?:`[^`]+`)(?:, ?`[^`]+`)*)\.", tflat)
+    m_none = re.search(r"The cards that do not carry it are (\d+) of (\d+), %s\." % re.escape(NO_GAP_PHRASE),
+                       tflat)
+    m = m_list or m_none
     stated_zero = int(m.group(1)) if m else None
+    stated_total = int(m.group(2)) if m else None
+    published_gaps = sorted(set(re.findall(r"`([^`]+)`", m_list.group(3)))) if m_list else []
     want_gaps = sorted(r["route"] for r in em["rows"] if r["card_hits"] == 0)
-    ok = published_gaps == want_gaps and stated_zero == len(want_gaps)
-    report("map:gaps", ok,
-           "%d zero rows named, matching the tables, with the stated count" % len(want_gaps) if ok
-           else "named %s against %d in the tables (%s), stated count %s"
-                % ((published_gaps or [])[:4], len(want_gaps), stated_zero, len(want_gaps)))
+    keep = KEEP_GAP_PHRASE if want_gaps else KEEP_NONE_PHRASE
+    if want_gaps:
+        ok = bool(m_list) and published_gaps == want_gaps and stated_zero == len(want_gaps) and keep in tflat
+        detail = ("%d zero rows named, matching the tables, with the stated count" % len(want_gaps) if ok
+                  else "named %s against %d in the tables (%s), stated count %s, policy sentence present %s"
+                       % (published_gaps[:4], len(want_gaps), stated_zero, len(want_gaps), keep in tflat))
+    else:
+        ok = bool(m_none) and stated_zero == 0 and stated_total == len(em["rows"]) and keep in tflat
+        detail = ("no row is at zero, the file states that, and the count reads 0 of %d" % len(em["rows"]) if ok
+                  else "the read has no zero row but the file does not state it: matched %s, count %s of %s over "
+                       "%d rows, no-gap sentence present %s"
+                       % ("list" if m_list else ("clause" if m_none else "neither"), stated_zero, stated_total,
+                          len(em["rows"]), keep in tflat))
+    report("map:gaps", ok, detail)
     ctl, pos = em["control"], em["positive"]
     reads = (ctl["route"] in tflat and str(ctl["http"]) in tflat and pos in tflat
              and str(em["positive_hits"]) in tflat)
@@ -383,6 +409,19 @@ def _row_with(d, field, value, kind=None):
         if r.get(field) == value and (kind is None or r["kind"] == kind):
             return r
     raise LookupError("no %s row prints %s == %r" % (kind or "surface", field, value))
+
+
+def _row_at(d, kind=None):
+    """The first row of a kind in route order, so a sensitivity edit needs a row to pick, not a value to match.
+
+    A selector keyed on an existing zero row asks nothing of a read that has no zero row, which is the state the
+    register reaches once every surface carries the placement. These edits make a zero instead of finding one, so
+    the row that names a gap is graded in the state the record is actually published in.
+    """
+    for r in sorted(_map(d)["rows"], key=lambda x: x["route"]):
+        if (kind is None or r["kind"] == kind) and r["route"] != OWN_ROUTE:
+            return r
+    raise LookupError("the read carries no %s row besides %s" % (kind or "surface", OWN_ROUTE))
 
 
 def _drop_row(d, pick):
@@ -629,10 +668,12 @@ def sensitivity_cells():
         ("space-route-absent", lambda d: [r.update(auth_http=404, http=401, taken=False) for r in d["estate_routes"]
                                          if r["route"] == "spaces/wpwakanda/opensi"]),
         # Each register figure has to move when the read behind it moves, or the row is prose about a number.
-        ("map-card-hit-moved", lambda d: _row_with(d, "card_hits", 0).update(card_hits=4)),
-        ("map-page-hit-moved", lambda d: _row_with(d, "page_hits", 0, "Space").update(page_hits=6)),
-        ("map-served-hit-moved", lambda d: _row_with(d, "served_hits", 0, "Space").update(served_hits=3)),
-        ("map-card-bytes-moved", lambda d: _row_with(d, "card_hits", 0).update(card_bytes=999999)),
+        # The card edit manufactures a zero row rather than finding one: at full coverage the named-gap branch is
+        # only reachable by making a gap, and that is the branch which has to stay graded.
+        ("map-card-hit-moved", lambda d: _row_at(d, "GitHub record").update(card_hits=0)),
+        ("map-page-hit-moved", lambda d: _row_at(d, "Space").update(page_hits=0)),
+        ("map-served-hit-moved", lambda d: _row_at(d, "Space").update(served_hits=0)),
+        ("map-card-bytes-moved", lambda d: _row_at(d).update(card_bytes=999999)),
         ("map-index-bytes-moved", lambda d: _map(d).update(index_bytes=_map(d)["index_bytes"] + 7)),
         ("map-read-date-moved", lambda d: _map(d).update(read_at="2026-01-02T03:04:05Z")),
         ("map-github-row-dropped", lambda d: _drop_row(
