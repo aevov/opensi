@@ -637,6 +637,8 @@ def map_rows(em, kind):
             out.append("| %s | %s | %s | %s | %s |"
                        % (link, card, surface_cell(r, "page_hits", "no page"),
                           surface_cell(r, "served_hits", "no answer"), bytes_read))
+        elif kind == "GitHub record":
+            out.append("| %s | %s | %s | %s |" % (link, r.get("card_ref") or "", card, bytes_read))
         else:
             out.append("| %s | %s | %s |" % (link, card, bytes_read))
     if not out:
@@ -654,13 +656,37 @@ def published_route(raw_url):
     m = re.match(r"https://huggingface\.co/(spaces|datasets)/([^/]+/[^/]+)/raw/main/README\.md$", raw_url)
     if m:
         return "https://huggingface.co/%s/%s" % (m.group(1), m.group(2))
-    m = re.match(r"https://raw\.githubusercontent\.com/([^/]+/[^/]+)/HEAD/README\.md$", raw_url)
+    m = re.match(r"https://raw\.githubusercontent\.com/([^/]+/[^/]+)/[^/]+/README\.md$", raw_url)
     if m:
         return "https://github.com/%s" % m.group(1)
     return raw_url
 
 
 KIND_LABEL = {"Space": "Spaces", "GitHub record": "GitHub records", "Dataset": "Datasets"}
+
+
+def map_branches(em):
+    """The branches the GitHub card reads went through, counted off the rows rather than typed here.
+
+    Two shortcuts are refused. A branch named HEAD was measured on 2026-12-14 serving the pre-push card of two
+    estate records minutes after both were pushed, so a placement published hours earlier would be registered as
+    absent. A single typed branch is 404 wherever a repository's default branch has another name, and a row that
+    reads 404 carries no count at all.
+    """
+    rows = [r for r in em["rows"] if r["kind"] == "GitHub record"]
+    missing = sorted(r["route"] for r in rows if not r.get("card_ref"))
+    if missing:
+        sys.exit("the GitHub card rows for %s record no branch the read resolved, so the register cannot publish a "
+                 "route a reader can reproduce" % ", ".join(missing))
+    if any(r["card_ref"] == "HEAD" for r in rows):
+        sys.exit("a GitHub card row was fetched through HEAD, which was measured serving a pre-push card, so these "
+                 "counts cannot be published as a placement register; re-run inventory.py, which resolves each "
+                 "repository's own default branch")
+    counts = {}
+    for r in rows:
+        counts[r["card_ref"]] = counts.get(r["card_ref"], 0) + 1
+    return ", ".join("%s on %d of %d records" % (b, n, len(rows))
+                     for b, n in sorted(counts.items(), key=lambda x: (-x[1], x[0])))
 
 
 def map_counts(em):
@@ -800,6 +826,10 @@ placement register that lists only the placements states something untrue about 
   counts differ by the markup the host injects.
 - The count is occurrences of the pattern `@MAPTERM@`, matched case-insensitively over the bytes fetched, so the
   three written forms of the name (`opensi`, `open si`, `open-si`) are counted by one rule.
+- A GitHub card is read at the branch that repository reports as its default, which is the Branch column of the
+  record table: @MAPBRANCHES@. Two shortcuts are refused here. `HEAD` was measured on 2026-12-14 serving the
+  pre-push card of two estate records minutes after both were pushed, which would register a placement published
+  hours earlier as absent, and one typed branch answers 404 wherever the default has another name.
 - Two controls travel with the tables. A route assembled at random under the same namespace,
   `@MAPCTRL@`, answered @MAPCTRLHTTP@, which is the shape that separates a surface with nothing behind it from a
   surface that carries the name zero times. This record's own card, `@MAPPOSROUTE@`, counted
@@ -816,8 +846,8 @@ placement register that lists only the placements states something untrue about 
 
 ## GitHub records
 
-| Surface | Card | Card bytes |
-|---|---|---|
+| Surface | Branch | Card | Card bytes |
+|---|---|---|---|
 @MAPGHROWS@
 
 ## Dataset cards
@@ -849,9 +879,10 @@ Flattening the newlines first reproduces the read; on the surfaces in these tabl
 agree, and they can differ on a page that hyphenates the name across a line.
 
 For a GitHub record substitute
-`https://raw.githubusercontent.com/@GHUSER@/<repo>/HEAD/README.md`, and for the page column substitute
-`raw/main/index.html`. `python3 check_opensi.py --live-map` repeats the ask for every row in this file and
-refuses the record when a published figure and a fresh read disagree.
+`https://raw.githubusercontent.com/@GHUSER@/<repo>/<branch>/README.md`, where `<branch>` is the one printed in
+that row's Branch column, and for the page column substitute `raw/main/index.html`.
+`python3 check_opensi.py --live-map` repeats the ask for every row in this file and refuses the record when a
+published figure and a fresh read disagree.
 
 ## What this register does not state
 
@@ -1061,6 +1092,7 @@ def main():
         "MAPDATASETROWS": map_rows(em, "Dataset"),
         "MAPCARRY": mc["carry"], "MAPTOTAL": mc["total"], "MAPPAGECARRY": mc["page_carry"],
         "MAPZERO": mc["zero"], "MAPUNREADABLE": mc["unreadable"], "MAPGAPS": mc["gap_phrase"],
+        "MAPBRANCHES": map_branches(em),
         "MAPBYKIND": "; ".join("%s: %d read, %d carrying, %d at zero, %d unreadable"
                                % (KIND_LABEL[kind], *mc["by_kind"][kind])
                                for kind in ("Space", "GitHub record", "Dataset")

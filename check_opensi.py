@@ -251,10 +251,14 @@ def expected_cells(row):
         return str(hits) if hits is not None else "%s (%s)" % (label, http)
 
     card = cell(row["card_hits"], row["card_http"], "no card")
+    # A row whose card did not answer 200 has no byte count to print, so the emitter prints a dash there.
+    size = "{:,}".format(row["card_bytes"]) if row.get("card_bytes") else "-"
     if row["kind"] == "Space":
         return [card, cell(row["page_hits"], row["page_http"], "no page"),
-                cell(row["served_hits"], row["served_http"], "no answer"), "{:,}".format(row["card_bytes"])]
-    return [card, "{:,}".format(row["card_bytes"])]
+                cell(row["served_hits"], row["served_http"], "no answer"), size]
+    if row["kind"] == "GitHub record":
+        return [row.get("card_ref") or "", card, size]
+    return [card, size]
 
 
 def map_cells():
@@ -342,9 +346,20 @@ def map_cells():
            else "bound absent: %s" % [b[:34] for b in bounds if b not in tflat])
     cmd = "grep -oiE 'open[ -]?si'"
     in_code = any(cmd in l for l, f in zip(text.splitlines(), fence_mask(text)) if f)
-    report("map:readback", in_code and "tr '\\n' ' '" in tflat and "--live-map" in tflat,
-           "the published command counts the same pattern the read used, newlines flattened"
-           if in_code and "tr '\\n' ' '" in tflat else "the read-back recipe does not reproduce the counting rule")
+    # The published GitHub route has to name a branch the read resolved. HEAD was measured serving a pre-push
+    # card, so a recipe built on it can count zero on a surface that carries the name.
+    branches = sorted({r["card_ref"] for r in em["rows"] if r["kind"] == "GitHub record" and r.get("card_ref")})
+    gh_rows = [r for r in em["rows"] if r["kind"] == "GitHub record"]
+    ok_ref = (bool(branches) and len(branches) == len({r.get("card_ref") or "" for r in gh_rows})
+              and all(b in tflat for b in branches)
+              and "<repo>/<branch>/README.md" in tflat and "/HEAD/README.md" not in text)
+    recipe = in_code and "tr '\\n' ' '" in tflat and "--live-map" in tflat
+    report("map:readback", recipe and ok_ref,
+           "the published command counts the same pattern, flattens newlines and names the %d branches the read "
+           "resolved (%s)" % (len(branches), ", ".join(branches)) if recipe and ok_ref
+           else "the read-back recipe does not reproduce the rule or the route: branches read %s, HEAD published "
+                "%s, pattern and live cell present %s"
+                % (branches, "/HEAD/README.md" in text, recipe))
 
 
 def _map(d):
@@ -399,6 +414,12 @@ def mutation_cells():
         ("map-own-row-dropped", lambda d: _drop_row(d, lambda em: "aevov/opensi")),
         ("map-listed-space-dropped", lambda d: _drop_row(
             d, lambda em: sorted(set(em.get("listing_spaces") or []) & {r["route"] for r in em["rows"]})[0])),
+        # A card read that went through HEAD can return bytes from before the last push, so those counts are not
+        # publishable as a placement register. The row rewrites every GitHub card route to that ref.
+        ("map-github-ref-head", lambda d: [r.update(card_ref="HEAD") for r in _map(d)["rows"]
+                                           if r["kind"] == "GitHub record"]),
+        ("map-github-ref-unresolved", lambda d: [r.update(card_ref="") for r in _map(d)["rows"]
+                                                 if r["kind"] == "GitHub record"]),
     ]
     try:
         for name, edit in cells:
@@ -447,6 +468,8 @@ def sensitivity_cells():
         ("map-read-date-moved", lambda d: _map(d).update(read_at="2026-01-02T03:04:05Z")),
         ("map-github-row-dropped", lambda d: _drop_row(
             d, lambda em: sorted(r["route"] for r in em["rows"] if r["kind"] == "GitHub record")[0])),
+        # One record's branch renamed: the Branch column and the by-branch sentence both have to move.
+        ("map-branch-renamed", lambda d: _row_with(d, "card_ref", "main", "GitHub record").update(card_ref="trunk")),
     ]
     try:
         for name, edit in cells:

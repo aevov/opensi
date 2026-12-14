@@ -281,8 +281,25 @@ def space_host(route):
     return "https://%s-%s.static.hf.space/" % (ESTATE_OWNER, route.rstrip("/").split("/")[-1])
 
 
-def github_raw(route, path="README.md"):
-    return "https://raw.githubusercontent.com/%s/HEAD/%s" % (route, path)
+def github_raw(route, path="README.md", ref=None):
+    return "https://raw.githubusercontent.com/%s/%s/%s" % (route, ref or github_branch(route), path)
+
+
+_BRANCH = {}
+
+
+def github_branch(route):
+    """The branch a record's card is read at, taken from that repository's own default_branch field.
+
+    Two shortcuts were measured and both fail. raw.githubusercontent.com/.../HEAD/ served the pre-push card of
+    aevov/opensi and aevov/auf-papers minutes after both were pushed, so a placement published hours earlier reads
+    as absent. A typed main is 404 for aevov/auf-papers, whose default branch is master. An empty return means the
+    repository read did not answer, which the row records as its status rather than as a count.
+    """
+    if route not in _BRANCH:
+        code, d = get("https://api.github.com/repos/%s" % route)
+        _BRANCH[route] = ((d or {}).get("default_branch") or "") if code == 200 else ""
+    return _BRANCH[route]
 
 
 def surface_bytes(route):
@@ -298,8 +315,10 @@ def _surface_row(route, source):
     card, page, served = surface_bytes(route)
     code, body = get(card, as_json=False)
     text = (body or b"").decode("utf-8", "replace")
+    m = re.match(r"https://raw\.githubusercontent\.com/[^/]+/[^/]+/([^/]+)/README\.md$", card or "")
     row = {"route": route, "kind": SURFACE_KINDS.get(route.split("/", 1)[0], "GitHub record"),
            "source": source, "card_url": card, "card_http": code, "card_bytes": len(body or b""),
+           "card_ref": m.group(1) if m else None,
            "card_sha": _sha(body), "card_hits": len(DESIGNATION_RE.findall(text)) if code == 200 else None,
            "page_url": page, "page_http": None, "page_bytes": None, "page_hits": None,
            "served_url": served, "served_http": None, "served_hits": None}

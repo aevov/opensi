@@ -2,7 +2,7 @@
 
 This file is a register of placement. It states which surfaces this estate publishes carry the name
 Open SI, and how many times each carries it. Every row is read: `inventory.py` fetched the bytes of
-each route on 2026-12-14T09:13:33Z and counted the term in them, and `make_record.py` wrote the
+each route on 2026-12-14T09:24:29Z and counted the term in them, and `make_record.py` wrote the
 tables below from those rows.
 
 The rows at zero are kept in the register. They are surfaces of this estate that do not carry the
@@ -27,8 +27,13 @@ coverage.
 - The count is occurrences of the pattern `open[\s\-]?si`, matched case-insensitively over the bytes
   fetched, so the three written forms of the name (`opensi`, `open si`, `open-si`) are counted by
   one rule.
+- A GitHub card is read at the branch that repository reports as its default, which is the Branch
+  column of the record table: main on 24 of 25 records, master on 1 of 25 records. Two shortcuts are
+  refused here. `HEAD` was measured on 2026-12-14 serving the pre-push card of two estate records
+  minutes after both were pushed, which would register a placement published hours earlier as
+  absent, and one typed branch answers 404 wherever the default has another name.
 - Two controls travel with the tables. A route assembled at random under the same namespace,
-  `spaces/wpwakanda/zzd1ed8mixyx`, answered 401, which is the shape that separates a surface with
+  `spaces/wpwakanda/zz8u4jknxvsx`, answered 401, which is the shape that separates a surface with
   nothing behind it from a surface that carries the name zero times. This record's own card,
   `aevov/opensi`, counted 28 occurrences; a counter reporting zero there is a broken counter rather
   than an absent placement, and the build stops on it.
@@ -59,33 +64,33 @@ coverage.
 
 ## GitHub records
 
-| Surface | Card | Card bytes |
-|---|---|---|
-| [aevcoin](https://github.com/aevov/aevcoin) | 12 | 10,222 |
-| [Aevov-Web3](https://github.com/aevov/Aevov-Web3) | 0 | 25,582 |
-| [Afolabi-LBM-170B-Lattice](https://github.com/aevov/Afolabi-LBM-170B-Lattice) | 0 | 14,421 |
-| [Afolabi-LBM-170Q-Lattice](https://github.com/aevov/Afolabi-LBM-170Q-Lattice) | 0 | 3,669 |
-| [Afolabi-LBM-170Qi-Lattice](https://github.com/aevov/Afolabi-LBM-170Qi-Lattice) | 0 | 3,746 |
-| [Afolabi-LBM-170S-Lattice](https://github.com/aevov/Afolabi-LBM-170S-Lattice) | 0 | 3,795 |
-| [Afolabi-LBM-170T-Lattice](https://github.com/aevov/Afolabi-LBM-170T-Lattice) | 0 | 6,597 |
-| [APLO](https://github.com/aevov/APLO) | 0 | 10,186 |
-| [auf-papers](https://github.com/aevov/auf-papers) | 11 | 33,967 |
-| [cr8os-brax3-showcase](https://github.com/aevov/cr8os-brax3-showcase) | 0 | 1,881 |
-| [cultural-structural-resonance](https://github.com/aevov/cultural-structural-resonance) | 9 | 10,904 |
-| [neuronance-the-worlds-only-neurological-resonance-framework](https://github.com/aevov/neuronance-the-worlds-only-neurological-resonance-framework) | 0 | 68,622 |
-| [opensi](https://github.com/aevov/opensi) | 28 | 11,555 |
-| [philosophy-of-intelligence](https://github.com/aevov/philosophy-of-intelligence) | 9 | 19,387 |
-| [physics-of-intelligence](https://github.com/aevov/physics-of-intelligence) | 9 | 37,064 |
-| [QLBM](https://github.com/aevov/QLBM) | 0 | 16,833 |
-| [qns-specification](https://github.com/aevov/qns-specification) | 11 | 7,757 |
-| [quantum-lattice-cryptography](https://github.com/aevov/quantum-lattice-cryptography) | 9 | 25,512 |
-| [quantum-mirror-theory](https://github.com/aevov/quantum-mirror-theory) | 0 | 4,332 |
-| [quantum-web-standards](https://github.com/aevov/quantum-web-standards) | 0 | 6,980 |
-| [thermics](https://github.com/aevov/thermics) | 9 | 12,822 |
-| [universal-brain-model](https://github.com/aevov/universal-brain-model) | 9 | 36,612 |
-| [wakanda-tech-3.0](https://github.com/aevov/wakanda-tech-3.0) | 0 | 5,156 |
-| [wakanda-tech-4.0](https://github.com/aevov/wakanda-tech-4.0) | 0 | 7,107 |
-| [wakanda-tech-5.0](https://github.com/aevov/wakanda-tech-5.0) | 0 | 6,127 |
+| Surface | Branch | Card | Card bytes |
+|---|---|---|---|
+| [aevcoin](https://github.com/aevov/aevcoin) | main | 12 | 10,222 |
+| [Aevov-Web3](https://github.com/aevov/Aevov-Web3) | main | 0 | 25,582 |
+| [Afolabi-LBM-170B-Lattice](https://github.com/aevov/Afolabi-LBM-170B-Lattice) | main | 0 | 14,421 |
+| [Afolabi-LBM-170Q-Lattice](https://github.com/aevov/Afolabi-LBM-170Q-Lattice) | main | 0 | 3,669 |
+| [Afolabi-LBM-170Qi-Lattice](https://github.com/aevov/Afolabi-LBM-170Qi-Lattice) | main | 0 | 3,746 |
+| [Afolabi-LBM-170S-Lattice](https://github.com/aevov/Afolabi-LBM-170S-Lattice) | main | 0 | 3,795 |
+| [Afolabi-LBM-170T-Lattice](https://github.com/aevov/Afolabi-LBM-170T-Lattice) | main | 0 | 6,597 |
+| [APLO](https://github.com/aevov/APLO) | main | 0 | 10,186 |
+| [auf-papers](https://github.com/aevov/auf-papers) | master | 11 | 33,967 |
+| [cr8os-brax3-showcase](https://github.com/aevov/cr8os-brax3-showcase) | main | 0 | 1,881 |
+| [cultural-structural-resonance](https://github.com/aevov/cultural-structural-resonance) | main | 9 | 10,904 |
+| [neuronance-the-worlds-only-neurological-resonance-framework](https://github.com/aevov/neuronance-the-worlds-only-neurological-resonance-framework) | main | 0 | 68,622 |
+| [opensi](https://github.com/aevov/opensi) | main | 28 | 11,891 |
+| [philosophy-of-intelligence](https://github.com/aevov/philosophy-of-intelligence) | main | 9 | 19,387 |
+| [physics-of-intelligence](https://github.com/aevov/physics-of-intelligence) | main | 9 | 37,064 |
+| [QLBM](https://github.com/aevov/QLBM) | main | 0 | 16,833 |
+| [qns-specification](https://github.com/aevov/qns-specification) | main | 11 | 7,757 |
+| [quantum-lattice-cryptography](https://github.com/aevov/quantum-lattice-cryptography) | main | 9 | 25,512 |
+| [quantum-mirror-theory](https://github.com/aevov/quantum-mirror-theory) | main | 0 | 4,332 |
+| [quantum-web-standards](https://github.com/aevov/quantum-web-standards) | main | 0 | 6,980 |
+| [thermics](https://github.com/aevov/thermics) | main | 9 | 12,822 |
+| [universal-brain-model](https://github.com/aevov/universal-brain-model) | main | 9 | 36,612 |
+| [wakanda-tech-3.0](https://github.com/aevov/wakanda-tech-3.0) | main | 0 | 5,156 |
+| [wakanda-tech-4.0](https://github.com/aevov/wakanda-tech-4.0) | main | 0 | 7,107 |
+| [wakanda-tech-5.0](https://github.com/aevov/wakanda-tech-5.0) | main | 0 | 6,127 |
 
 ## Dataset cards
 
@@ -138,10 +143,10 @@ next carries the name once. Flattening the newlines first reproduces the read; o
 these tables the two forms of the command agree, and they can differ on a page that hyphenates the
 name across a line.
 
-For a GitHub record substitute `https://raw.githubusercontent.com/aevov/<repo>/HEAD/README.md`, and
-for the page column substitute `raw/main/index.html`. `python3 check_opensi.py --live-map` repeats
-the ask for every row in this file and refuses the record when a published figure and a fresh read
-disagree.
+For a GitHub record substitute `https://raw.githubusercontent.com/aevov/<repo>/<branch>/README.md`,
+where `<branch>` is the one printed in that row's Branch column, and for the page column substitute
+`raw/main/index.html`. `python3 check_opensi.py --live-map` repeats the ask for every row in this
+file and refuses the record when a published figure and a fresh read disagree.
 
 ## What this register does not state
 
