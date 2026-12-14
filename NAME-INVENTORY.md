@@ -1,7 +1,7 @@
 # Who holds the string opensi, and what this estate holds
 
 Every row is the shape of a read, not a judgement about entitlement. The reads were taken
-2026-12-14T06:23:36Z by `inventory.py`, which is committed here so a later reader re-runs them
+2026-12-14T07:10:24Z by `inventory.py`, which is committed here so a later reader re-runs them
 instead of trusting this file. Each class of read is published with the control that would falsify
 it: a random sibling asked the same way at the same moment, and a top-level label that is known to
 be delegated.
@@ -33,17 +33,19 @@ estate would use were read at the same moment: aevov/opensi (held), aevov/open-s
 
 The control ask was a random profile path at the same moment and returned 404, which is what a free
 login returns. `huggingface.co/OpenSI` serves 2 model repositories, named OpenSI/cognitive_AI,
-OpenSI/cognitive_AI_chess. The Space routes this estate would use returned spaces/wpwakanda/opensi
-asked without a credential 401, with the owner's 404, spaces/WaAkanda/opensi asked without a
-credential 401, with the owner's 404, spaces/wpwakanda/open-si asked without a credential 401, with
-the owner's 404. The two shapes are read together because they mean different things: asked without
-a credential the Hub answers 401 for a route that serves nothing public and for a private Space
-alike, so that read alone cannot say a route is free, while asked with the owner's credential the
-same route answers 404, which is what a route with no object behind it answers. The control ask used
-a random slug under the same namespace: spaces/wpwakanda/zzwj7n97efs answered 401 unauthenticated
-and 404 authenticated, so the authenticated read distinguishes the two shapes rather than reporting
-a permission error for every route. The routes the designation is placed on are therefore read as
-absent, not inferred from a refusal.
+OpenSI/cognitive_AI_chess. The Space routes this estate names returned spaces/wpwakanda/opensi asked
+without a credential 200, with the owner's 200, spaces/WaAkanda/opensi asked without a credential
+401, with the owner's 404, spaces/wpwakanda/open-si asked without a credential 401, with the owner's
+404. spaces/wpwakanda/opensi answers 200 unauthenticated and 200 authenticated, and serves the pages
+this record routes to. The two asks are read together because they mean different things about a
+route that serves nothing: asked without a credential the Hub answers 401 for a route with no public
+object and for a private Space alike, so that read alone cannot say a route is free, while asked
+with the owner's credential the same route answers 404, which is what a route with no object behind
+it answers. The control ask used a random slug under the same namespace:
+spaces/wpwakanda/zzp9xbdp7dd answered 401 unauthenticated and 404 authenticated, so the
+authenticated read distinguishes the two shapes rather than reporting a permission error for every
+route. A route this designation is not published on is therefore read as absent from its
+authenticated 404, not inferred from a refusal.
 
 ## Domain labels
 
@@ -70,8 +72,8 @@ not resolve.
 |---|---|---|---|
 | `.quantum` | none | no | no answer for the random label |
 | `.q` | none | no | no answer for the random label |
-| `.com` | e.gtld-servers.net., d.gtld-servers.net., g.gtld-servers.net | yes | no answer for the random label |
-| `.ai` | v2n0.nic.ai., v0n1.nic.ai., v0n3.nic.ai. | yes | no answer for the random label |
+| `.com` | k.gtld-servers.net., i.gtld-servers.net., g.gtld-servers.net | yes | no answer for the random label |
+| `.ai` | v0n3.nic.ai., v0n1.nic.ai., v2n1.nic.ai. | yes | no answer for the random label |
 
 `.quantum` and `.q` carry no delegation in the root, so the absence of `opensi.quantum` from the
 domain system is a property of those top-level labels and not of the string `opensi`. `com` and `ai`

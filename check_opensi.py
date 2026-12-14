@@ -215,8 +215,8 @@ def mutation_cells():
         ("all-domains-freed", lambda d: [x.update(resolved=False, addrs=[]) for x in d["dns"]]),
         ("no-auth-route-read", lambda d: [r.update(auth_http=None) for r in d["estate_routes"]
                                           if r["host"] != "github.com"]),
-        ("route-held", lambda d: [r.update(auth_http=200) for r in d["estate_routes"]
-                                  if r["route"] == "spaces/wpwakanda/opensi"]),
+        ("foreign-route-held", lambda d: [r.update(auth_http=200, http=200) for r in d["estate_routes"]
+                                         if r["route"] == "spaces/wpwakanda/open-si"]),
         ("control-answered", lambda d: [r.update(auth_http=200) for r in d["estate_routes"]
                                         if r.get("control")]),
         ("no-control-route", lambda d: d.__setitem__(
@@ -251,6 +251,11 @@ def sensitivity_cells():
                                                        "created": "2026-12-13", "repos": 0,
                                                        "repo_names": [], "display": "", "bio": "",
                                                        "last_push": "", "status": 200})),
+        # The record states which Space route serves its pages, so the sentence has to move when that ask moves.
+        # Graded against a route shaped as absent rather than a typed number, since the published counts come from
+        # the same rows.
+        ("space-route-absent", lambda d: [r.update(auth_http=404, http=401, taken=False) for r in d["estate_routes"]
+                                         if r["route"] == "spaces/wpwakanda/opensi"]),
     ]
     try:
         for name, edit in cells:

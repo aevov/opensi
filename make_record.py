@@ -206,14 +206,20 @@ def holders(inv):
             "not_delegated": [t for t, r in root.items() if not r["delegated"]]}
 
 
+def space_rows(routes):
+    """The Space-route reads, excluding the GitHub repository routes and the random-slug control."""
+    return [r for r in routes if r["host"] != "github.com" and not r.get("control")]
+
+
 def route_phrase(routes):
     """The Space-route reads as published text, derived from the two asks rather than typed.
 
-    Returns the per-route phrase, the unauthenticated shape, the authenticated shape, and the control's phrase.
-    The build stops when the authenticated ask is missing, because without it the record would be stating that a
-    route is free on the strength of a response the Hub also gives for a private Space.
+    Returns the per-route phrase, the unauthenticated shape, the authenticated shape, the control's phrase, and the
+    phrase naming what the estate's own Space route answers. The build stops when the authenticated ask is missing,
+    because without it the record would be stating that a route is free on the strength of a response the Hub also
+    gives for a private Space.
     """
-    spaces = [r for r in routes if r["host"] != "github.com" and not r.get("control")]
+    spaces = space_rows(routes)
     control = [r for r in routes if r.get("control")]
     if not spaces or not control:
         sys.exit("the route inventory carries no Space rows or no control row, so the phrase naming which routes "
@@ -222,20 +228,39 @@ def route_phrase(routes):
     if missing:
         sys.exit("no authenticated read for %s, and an unauthenticated 401 does not distinguish a free route "
                  "from a private Space, so the record cannot state either way" % ", ".join(missing))
-    anon = sorted({str(r["http"]) for r in spaces})
-    auth = sorted({str(r["auth_http"]) for r in spaces})
-    held = [r["route"] for r in spaces if r["auth_http"] == 200]
-    if held:
-        sys.exit("%s answers the authenticated ask, so the designation is not placed there and the record would "
-                 "publish a route it does not hold" % ", ".join(held))
+    held = [r for r in spaces if r["auth_http"] == 200]
+    absent = [r for r in spaces if r["auth_http"] != 200]
+    if not absent:
+        sys.exit("every Space route answers 200 to the authenticated ask, so the record's sentence on the two "
+                 "shapes has no absent route to describe and would print empty response-code sets")
+    anon = sorted({str(r["http"]) for r in absent})
+    auth = sorted({str(r["auth_http"]) for r in absent})
+    own = "spaces/" + SPACE_ID
+    # A 200 to the authenticated ask is the read that says an object is being served. That is correct for the
+    # estate's own Space and is a false placement claim for anybody else's, so the two are separated here rather
+    # than collapsed into one "not free" refusal: the record publishes what the route it routes to answers.
+    foreign = [r["route"] for r in held if r["route"] != own]
+    if foreign:
+        sys.exit("%s answers 200 to the authenticated ask and is not %s, so the record would publish a placement "
+                 "on a route this estate does not control" % (", ".join(foreign), own))
     if control[0]["auth_http"] == 200:
         sys.exit("the random slug answered 200 to the authenticated ask, so that read separates nothing and the "
                  "route rows would rest on a control that fails")
+    o = [r for r in spaces if r["route"] == own]
+    if not o:
+        sys.exit("the route inventory carries no read for %s, so the record has nothing to state about the route "
+                 "its own pages would be served on" % own)
+    if o[0]["auth_http"] == 200:
+        placed = "%s answers %s unauthenticated and %s authenticated, and serves the pages this record routes to" % (
+            own, o[0]["http"], o[0]["auth_http"])
+    else:
+        placed = ("%s answers %s unauthenticated and %s authenticated, which is the shape a route with no object "
+                  "behind it answers, so no page is served there on this read" % (own, o[0]["http"], o[0]["auth_http"]))
     phrase = ", ".join("%s asked without a credential %s, with the owner's %s"
                        % (r["route"], r["http"], r["auth_http"]) for r in spaces)
     ctrl = "%s answered %s unauthenticated and %s authenticated" % (
         control[0]["route"], control[0]["http"], control[0]["auth_http"])
-    return phrase, " or ".join(anon), " or ".join(auth), ctrl
+    return phrase, " or ".join(anon), " or ".join(auth), ctrl, placed
 
 
 README = """# Open SI
@@ -393,13 +418,13 @@ would use were read at the same moment: @GHROUTES@.
 
 The control ask was a random profile path at the same moment and returned @HFCTRL@, which is what a free login
 returns. `huggingface.co/OpenSI` serves @HFMODELS@ model repositories, named @HFMODELNAMES@. The Space routes
-this estate would use returned @HFSPACEROUTES@. The two shapes are read together because they mean different
-things: asked without a credential the Hub answers @HFANON@ for a route that serves nothing public and for a
-private Space alike, so that read alone cannot say a route is free, while asked with the owner's credential the
-same route answers @HFAUTH@, which is what a route with no object behind it answers. The control ask used a
-random slug under the same namespace: @HFCTRLROUTE@, so the authenticated read distinguishes the two shapes rather
-than reporting a permission error for every route. The routes the designation is placed on are therefore read as
-absent, not inferred from a refusal.
+this estate names returned @HFSPACEROUTES@. @HFPLACED@. The two asks are read together because they mean different
+things about a route that serves nothing: asked without a credential the Hub answers @HFANON@ for a route with no
+public object and for a private Space alike, so that read alone cannot say a route is free, while asked with the
+owner's credential the same route answers @HFAUTH@, which is what a route with no object behind it answers. The
+control ask used a random slug under the same namespace: @HFCTRLROUTE@, so the authenticated read distinguishes the
+two shapes rather than reporting a permission error for every route. A route this designation is not published on
+is therefore read as absent from its authenticated 404, not inferred from a refusal.
 
 ## Domain labels
 
@@ -665,7 +690,7 @@ read disagree.
 | Route | Read on this date | Result of the read |
 |---|---|---|
 | @GHROUTES@ | @READAT@ | the repository routes this designation is placed on |
-| The three Space routes, each asked twice | @READAT@ | the routes this designation is placed on, beside the random-slug control that separates a free route from a private one |
+| @SPACEN@ Space routes, each asked twice | @READAT@ | @SPACESERVED@ serves the pages this record routes to and @SPACEABSENT@ answer as absent, beside the random-slug control that separates a free route from a private one |
 
 ## What moves when a read is re-taken
 
@@ -757,6 +782,7 @@ def main():
         "DEVCLAIM": (titles.get("opensi.dev", "") or "no title read")[:58],
         "INSTITUTE": (titles.get("opensi.net", "") or "no title read")[:58],
     }
+    sp = route_phrase(h["routes"])
     im = {
         "READAT": read_at, "GHROWS": gh_rows(h), "HFROWS": hf_rows(h), "DNSROWS": dns_rows(h),
         "ROOTROWS": root_rows(h), "SPACE": SPACE_ID,
@@ -791,10 +817,16 @@ def main():
         "GHOPENSIREPOS": ", ".join(h["gh"]["opensi"].get("repo_names") or []),
         "GHROUTES": ", ".join("%s (%s)" % (r["route"], "held" if r["taken"] else "not served")
                               for r in h["routes"] if r["host"] == "github.com"),
-        "HFSPACEROUTES": route_phrase(h["routes"])[0],
-        "HFANON": route_phrase(h["routes"])[1],
-        "HFAUTH": route_phrase(h["routes"])[2],
-        "HFCTRLROUTE": route_phrase(h["routes"])[3],
+        # Typed counts decay: a route added to the inventory's ask list leaves the sentence naming the old number
+        # published and true-looking. The partition is read from the same rows the two asks were recorded on.
+        "SPACEN": len(space_rows(h["routes"])),
+        "SPACESERVED": len([r for r in space_rows(h["routes"]) if r["auth_http"] == 200]),
+        "SPACEABSENT": len([r for r in space_rows(h["routes"]) if r["auth_http"] != 200]),
+        "HFSPACEROUTES": sp[0],
+        "HFANON": sp[1],
+        "HFAUTH": sp[2],
+        "HFCTRLROUTE": sp[3],
+        "HFPLACED": sp[4],
         "HFCTRL": [r["control_http"] for r in h["hf"].values()][0],
         "HFMODELS": h["hf"]["opensi"]["models_count"],
         "HFMODELNAMES": ", ".join(h["hf"]["opensi"]["models_ids"]),

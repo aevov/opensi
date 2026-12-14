@@ -68,12 +68,12 @@
  "dns_control": [
   {
    "a": [],
-   "label": "zz5kze0jl3x.com",
+   "label": "zz5ullz3gnx.com",
    "resolved": false
   },
   {
    "a": [],
-   "label": "zzq4lwzeemx.io",
+   "label": "zzgf2moyn4x.io",
    "resolved": false
   }
  ],
@@ -104,16 +104,16 @@
    "control": true,
    "host": "huggingface.co",
    "http": 401,
-   "route": "spaces/wpwakanda/zzwj7n97efs",
+   "route": "spaces/wpwakanda/zzp9xbdp7dd",
    "taken": false
   },
   {
-   "auth_http": 404,
+   "auth_http": 200,
    "control": false,
    "host": "huggingface.co",
-   "http": 401,
+   "http": 200,
    "route": "spaces/wpwakanda/opensi",
-   "taken": false
+   "taken": true
   },
   {
    "auth_http": 404,
@@ -284,7 +284,7 @@
     "https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf",
     "https://github.com/openai/NavierStokesAndEuler"
    ],
-   "bytes": 406425,
+   "bytes": 407149,
    "date": "September 8, 2026",
    "date_iso": "2026-09-08",
    "http": 200,
@@ -362,7 +362,7 @@
    "rdap": 0
   }
  ],
- "read_at": "2026-12-14T06:23:36Z",
+ "read_at": "2026-12-14T07:10:24Z",
  "resolver": {
   "hosts": [
    {
@@ -430,8 +430,8 @@
    "control": [],
    "delegated": true,
    "ns": [
-    "e.gtld-servers.net.",
-    "d.gtld-servers.net.",
+    "k.gtld-servers.net.",
+    "i.gtld-servers.net.",
     "g.gtld-servers.net."
    ],
    "tld": "com"
@@ -440,9 +440,9 @@
    "control": [],
    "delegated": true,
    "ns": [
-    "v2n0.nic.ai.",
+    "v0n3.nic.ai.",
     "v0n1.nic.ai.",
-    "v0n3.nic.ai."
+    "v2n1.nic.ai."
    ],
    "tld": "ai"
   }
