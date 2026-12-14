@@ -14,6 +14,7 @@ fresh read disagree.
 | Laws card | 2026-12-14T09:56:10Z | HTTP read of the Space's card bytes | The 17,558 bytes and the digest quoted for the six governance sentences |
 | Positioning | 2026-12-14T09:56:10Z | `inventory.py` | The two dated artefact rows and the bound sentence in POSITION.md. The deposit read took 1 ask |
 | Placement register | 2026-12-14T09:58:05Z | `inventory.py`, one fetch per surface route | The counts in ESTATE-MAP.md: 50 surfaces read, 36 carrying the name on their card, 14 at zero |
+| Condition census | commit `59f4c739dd2a`, 2026-12-14 | `inventory.py`, one read of the C-06 dossier bytes at that commit | The 23 third-party artefact rows and 184 cell rows behind the counts in README.md and DESIGNATION.md, including the 0 cells that state a condition |
 
 | Route | Read on this date | Result of the read |
 |---|---|---|

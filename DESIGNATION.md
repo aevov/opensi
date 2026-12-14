@@ -58,13 +58,15 @@ census is carried by a sibling record at
 [comparisons/C-06-si-condition-census.md](https://github.com/aevov/physics-of-intelligence/blob/main/comparisons/C-06-si-condition-census.md).
 [README.md](README.md) and [STATUS.md](STATUS.md) carry the commit, date and digest of the bytes
 every figure in this section was counted from, because this file is written by hand and those two
-are regenerated. The dossier's fenced `census` block holds one machine-readable row per artefact and
-per condition. 23 third-party artefacts over 19 named parties are graded on 184 cells, and 0 of them
-state a condition as a property of the system the artefact describes. 57 cells are graded `present`,
-where the matched term is doing some other work in the sentence, and 127 are graded `none`. The 4
-`stated` cells in that grid belong to `aevov/thermics`, `CONDITIONS.md`, this estate's own record,
-graded by the same instrument. The estate's artefacts are placed in the census so that a result of
-all zeros is distinguishable from an instrument that cannot return a nonzero verdict.
+are regenerated. The dossier's fenced `census` block holds one machine-readable row per artefact,
+one per artefact and condition, and one `SUMMARY` row carrying those totals. 23 third-party
+artefacts over 19 named parties are graded on 184 cells, and 0 of them state a condition as a
+property of the system the artefact describes. 57 cells are graded `present`, where the matched
+term is doing some other work in the sentence, and 127 are graded `none`. The 4 `stated` cells in
+that grid belong to `aevov/thermics`, `CONDITIONS.md`, this estate's own record, graded by the
+same instrument. The estate's artefacts are placed in the census so that a result of all zeros is
+distinguishable from an
+instrument that cannot return a nonzero verdict.
 
 The distribution across the eight conditions is read from the same block, and the count it reports
 for a cell is the count of third-party artefacts whose published text writes that condition about
@@ -79,13 +81,14 @@ comes from `chern` matching a co-author's surname, and the single one on SEC-4 f
 a processor in a citation list. Neither is a `stated` cell, and 0 of the graded third-party
 artefacts state a condition.
 
-What that count does not carry is stated first, because a count of published text invites a wider
-claim than the count supports. The census grades published descriptions, not machines. A cell graded
-`none` means the condition is absent from that artefact's published description and cannot be
-inferred either way. No verdict there reports what a vendor's hardware does, and none says a system
-is inaccurate, slow or worthless. The sample is the 23 artefacts the dossier lists, not every system
-in the field. The dossier's section 9 states these bounds as its own, and the comparisons folder's rule 3 grades
-a published description rather than a machine.
+The count carries bounds, and each is a published rule of that folder rather than an addition made
+here. Rule 3 at `comparisons/README.md:105` grades the description and not the internals, so a cell
+graded `none` means the condition is absent from that artefact's published description and cannot be
+inferred either way, and no verdict reports what a vendor's hardware does. Rule 4 at
+`comparisons/README.md:108` is the reason no cell here says a system is inaccurate, slow, badly
+engineered or worthless. The sample is the 23 artefacts the dossier's section 3 lists, not every
+system in the field. Section 9 of the dossier restates these as its own bounds, including that a
+system failing every condition may outperform one satisfying them on any benchmark.
 
 What the count does support is a statement about requirements. The eight conditions describe a
 substrate whose geometry, coherence variable, energy budget, entropy and thermal load are properties

@@ -19,6 +19,12 @@ the designation's term in that surface's published card and page bytes. The same
 opposite shape: a random route must not answer 200, and this record's own card must count the term, because a zero
 on the surface that names it is a broken counter rather than an absent placement.
 
+`census_read()` counts the sibling dossier: it asks the commits API which commit last wrote
+`comparisons/C-06-si-condition-census.md`, fetches the bytes at that commit, and counts the `ART` and `COND` lines
+inside the file's fenced `census` block. Every condition figure in README.md and STATUS.md is a count of those
+lines, split by the class each artefact row carries, so the estate's own rows stay separate from the third-party
+rows those counts are reported against.
+
 `--offline FILE` replays a previous run's JSON instead of the network, so `check_opensi.py` can prove its cells
 fire without a second round of asks.
 """
@@ -34,6 +40,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -472,6 +479,91 @@ def ym_bound_read(url="https://huggingface.co/spaces/wpwakanda/yang-mills-priori
             "sentence": " ".join(m.group(0).split()) if m else ""}
 
 
+# The condition census is published in a sibling record of this estate, and the records here print its figures
+# rather than retyping them. The read takes the dossier's bytes at the commit that last wrote that path, so every
+# figure the README states can be re-derived by one curl and one grep from the route printed beside it.
+CENSUS_REPO = "aevov/physics-of-intelligence"
+CENSUS_PATH = "comparisons/C-06-si-condition-census.md"
+CENSUS_OWN_CLASS = "own record"
+CENSUS_ART_RE = re.compile(r"^ART party=(.*?) class=(.*?) artefact=(.*?) route=(\S+)", re.M)
+CENSUS_COND_RE = re.compile(r"^COND party=(.*?) artefact=(.*?) cond=(\S+) verdict=(\S+)", re.M)
+
+
+def census_block(raw):
+    """The dossier's fenced `census` block, which is the machine-readable half of the file."""
+    text = raw.decode("utf-8", "replace")
+    m = re.search(r"```census\n(.*?)\n```", text, re.S)
+    return m.group(1) if m else ""
+
+
+def census_read():
+    """Count the published condition census from its own rows.
+
+    The dossier holds one `ART` line per artefact, carrying the class the census assigned it, and one `COND` line
+    per artefact-and-condition cell, carrying the verdict its bytes produced. The figures this returns are counts
+    of those lines, so a cell's verdict is not chosen here: it is read from the record that derives it. Third-party
+    rows are the ones whose class is not the estate's own, and the estate's rows are counted separately because
+    they are the census's acceptance-side control — the rows that show a nonzero verdict is reachable.
+    """
+    qpath = urllib.parse.quote(CENSUS_PATH, safe="")
+    code, commits = get("https://api.github.com/repos/%s/commits?path=%s&per_page=1"
+                        % (CENSUS_REPO, qpath), bearer=gh_token())
+    if code != 200 or not commits:
+        sys.exit("the census commit read of %s returned %s, so the pin the records would cite is unread"
+                 % (CENSUS_REPO, code))
+    pin, cdate = commits[0]["sha"], commits[0]["commit"]["committer"]["date"][:10]
+    raw_code, raw = get("https://raw.githubusercontent.com/%s/%s/%s" % (CENSUS_REPO, pin, qpath),
+                        as_json=False, timeout=40)
+    if raw_code != 200 or not raw:
+        sys.exit("the census bytes at %s/%s answered %s, so the figures would be published without the read "
+                 "behind them" % (CENSUS_REPO, pin[:12], raw_code))
+    block = census_block(raw)
+    if not block.strip():
+        sys.exit("the dossier at %s carries no fenced census block, so there are no rows to count" % pin[:12])
+    arts = CENSUS_ART_RE.findall(block)
+    cells = CENSUS_COND_RE.findall(block)
+    if not arts or not cells:
+        sys.exit("the census block at %s parsed to %d artefact lines and %d cell lines, which is not a grid"
+                 % (pin[:12], len(arts), len(cells)))
+    own = [(p, a) for p, c, a, _ in arts if c == CENSUS_OWN_CLASS]
+    third = [(p, a) for p, c, a, _ in arts if c != CENSUS_OWN_CLASS]
+    thirds = set(third)
+    tcells = [c for c in cells if (c[0], c[1]) in thirds]
+    conds = sorted({c[2] for c in cells})
+    if len(conds) < 2:
+        sys.exit("the census block at %s names %d conditions, so the per-condition rows cannot be counted"
+                 % (pin[:12], len(conds)))
+    # A nonzero cell without a bound quotation is a count with no evidence behind it, so the shape of the read is
+    # graded here: the dossier the records cite has to carry a quotation on every cell it calls present or stated.
+    unbound = [l[:70] for l in block.splitlines()
+               if l.startswith("COND") and "verdict=none" not in l and "bound=" not in l]
+    if unbound:
+        sys.exit("%d nonzero census cells at %s carry no bound= quotation, so a figure here would rest on an "
+                 "unquoted count" % (len(unbound), pin[:12]))
+    return {
+        "repo": CENSUS_REPO, "path": CENSUS_PATH, "pin": pin, "short": pin[:12], "date": cdate,
+        "bytes": len(raw), "sha": _sha(raw), "sha16": _sha(raw)[:16],
+        "lines": raw.count(b"\n") + 1, "block_lines": len([l for l in block.splitlines() if l.strip()]),
+        "conditions": conds,
+        "artefacts": len(arts), "own_artefacts": len(own), "third_artefacts": len(third),
+        "parties": len({p for p, _, _, _ in arts}),
+        "third_parties": len({p for p, _ in third}),
+        "cells": len(cells), "third_cells": len(tcells),
+        "third_present": sum(1 for c in tcells if c[3] == "present"),
+        "third_none": sum(1 for c in tcells if c[3] == "none"),
+        "third_stated": sum(1 for c in tcells if c[3] == "stated"),
+        "third_stated_artefacts": len({(c[0], c[1]) for c in tcells if c[3] == "stated"}),
+        "own_stated": sum(1 for c in cells if (c[0], c[1]) in set(own) and c[3] == "stated"),
+        "own_present": sum(1 for c in cells if (c[0], c[1]) in set(own) and c[3] == "present"),
+        "per_condition": {k: {"present": sum(1 for c in tcells if c[2] == k and c[3] == "present"),
+                              "none": sum(1 for c in tcells if c[2] == k and c[3] == "none"),
+                              "stated": sum(1 for c in tcells if c[2] == k and c[3] == "stated")}
+                          for k in conds},
+        "third_parties_named": sorted({p for p, _ in third}),
+        "own_named": sorted({a for _, a in own}),
+    }
+
+
 def main():
     args = sys.argv[1:]
     if "--offline" in args:
@@ -488,7 +580,8 @@ def main():
            "served_titles": [{"domain": d, "title": serving_title("https://%s" % d)} for d in DOMAINS],
            "estate_routes": estate_routes(), "estate_map": estate_map_read(),
            "resolver": resolver_read(),
-           "estate_account": estate_account("aevov"), "position": position_read()}
+           "estate_account": estate_account("aevov"), "position": position_read(),
+           "census": census_read()}
     em = rec["estate_map"]
     if em["index_http"] != 200 or em["index_bytes"] < 2000:
         sys.exit("the estate index route %s answered %s over %d bytes, so the map's row set has nothing to be "

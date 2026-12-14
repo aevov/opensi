@@ -313,6 +313,45 @@ use the words "open" and "SI" in marketing, in a product name, or in a political
 own register records the holders of this exact string on GitHub, on Hugging Face and in the domain system
 instead of contesting them.
 
+## The conditions counted across published systems
+
+The class is a comparative claim, and this estate publishes it as a count taken from a sibling record. That
+record is the condition census, published at
+
+[comparisons/C-06-si-condition-census.md](https://github.com/@CENREPO@/blob/@CENPIN@/@CENPATH@)
+
+and read at commit `@CENPIN@` (@CENDATE@) as @CENBYTES@ bytes hashing to sha256 prefix `@CENSHA@`. Its fenced
+`census` block is @CENBLOCK@ machine-readable rows: one `ART` line per artefact, one `COND` line per artefact and
+condition, and one `SUMMARY` line carrying the totals, so every figure below is a count of those lines rather than
+a sentence about them.
+
+@CENTHART@ third-party artefacts over @CENTHPARTIES@ named parties are graded on @CENTHCELLS@ cells, and
+@CENTHSTATED@ of them state a condition as a property of the system the artefact describes. @CENTHPRESENT@ cells
+are graded `present`, where the matched term is doing some other work in the sentence, and @CENTHNONE@ are graded
+`none`. The @CENOWNSTATED@ `stated` cells in that grid belong to this estate's own `CONDITIONS.md`, graded by the
+same read. The estate's artefacts are placed inside the census so that a result of all zeros is distinguishable
+from an instrument that cannot return a nonzero verdict.
+
+Counted per condition over the same cells: @CENDIST@.
+
+| Condition | stating it of the system described | term doing other work | term absent |
+|---|---|---|---|
+@CENROWS@
+
+The bounds travel with that count as the dossier publishes them, in its section 9, rather than as additions
+made here. It grades published descriptions rather than machines: a `none` cell says the artefact does not state
+the condition, which that section reads as the only thing a reader of a page can check. Its population is the
+@CENTHART@ artefacts its section 3 lists, not every system in the field. It claims no ranking of any party, and
+it accepts no capability figure, benchmark score or parameter count from the material it reads.
+
+What the count supports is a statement about requirements. The @CONDS@ conditions describe a substrate whose
+geometry, coherence variable, energy budget and thermal load are properties of the machine's own state, with the
+relational group read as a mirror relation at substrate level, a topological fixed point, a biological coupling
+lane and a hardware primitive. A system built to satisfy them needs a quantum, resonance and sentience native
+environment, and @CENTHSTATED@ of the @CENTHART@ third-party artefacts read above state any of the @CONDS@ as a
+property of what they describe. This estate's own surfaces for that class are published on the naming layer the
+next section reads: @QNSFREE@, resolved through Quantum Name Service rather than through a conventional browser.
+
 ## Where the name resolves
 
 `opensi` is not held by this estate as a registered domain, and it is not held here as a login on either
@@ -373,12 +412,12 @@ Neither is an argument about a third party's use of a word.
 
 | Path | Written by | What it carries |
 |---|---|---|
-| `README.md` | `make_record.py` | The designation's own summary: the class, the conditions, the naming route, the surfaces |
+| `README.md` | `make_record.py` | The designation's own summary: the class, the conditions, the census of those conditions across published systems, the naming route, the surfaces |
 | `NAME-INVENTORY.md` | `make_record.py` | The holder register: GitHub, Hugging Face, domain, RDAP, served title, root delegation |
 | `POSITION.md` | `make_record.py` | The positioning sentence and the two dated artefacts it rests on |
 | `ESTATE-MAP.md` | `make_record.py` | The placement register: every surface this estate publishes, with the count of the name on each card and page, and the read date |
 | `STATUS.md` | `make_record.py` | The read register: which instrument produced each figure, and at what moment |
-| `DESIGNATION.md` | not regenerated | The direction the owner gave, the three reasons no account rename was performed, and the limits of what a definition asserts |
+| `DESIGNATION.md` | not regenerated | The direction the owner gave, the three reasons no account rename was performed, the census read the summary above cites, and the limits of what a definition asserts |
 | `name-inventory.json` | `inventory.py` | The raw reads every record above is derived from |
 | `inventory.py` | not regenerated | The instrument that takes the reads and writes the inventory |
 | `make_record.py` | not regenerated | The generator that turns the inventory into the four records |
@@ -554,6 +593,23 @@ def cond_rows(th):
     for c in th["definitional"] + th["relational"]:
         out.append("| %s | %s | %s |" % (c["id"], c["title"], c["status"]))
     return "\n".join(out)
+
+
+def census_rows(cen):
+    """The per-condition table, one row per condition the census block names.
+
+    The row set comes from the block's own `cond=` values, not from the list in this file, so a condition added to
+    the census appears here on the next read and a condition dropped from it disappears.
+    """
+    pc = cen["per_condition"]
+    return "\n".join("| %s | %d | %d | %d |" % (k, pc[k]["stated"], pc[k]["present"], pc[k]["none"])
+                     for k in cen["conditions"])
+
+
+def census_dist(cen):
+    """The same table as one sentence, so the figures are greppable in a paragraph as well as in a row."""
+    pc = cen["per_condition"]
+    return ", ".join("%s in %d" % (k, pc[k]["present"]) for k in cen["conditions"])
 
 
 def gh_rows(h):
@@ -786,6 +842,7 @@ read disagree.
 | Laws card | @READAT@ | HTTP read of the Space's card bytes | The @LAWSBYTES@ bytes and the digest quoted for the six governance sentences |
 | Positioning | @READAT@ | `inventory.py` | The two dated artefact rows and the bound sentence in POSITION.md. The deposit read took @ZASKS@ |
 | Placement register | @MAPREAD@ | `inventory.py`, one fetch per surface route | The counts in ESTATE-MAP.md: @MAPTOTAL@ surfaces read, @MAPCARRY@ carrying the name on their card, @MAPZERO@ at zero |
+| Condition census | commit `@CENPIN@`, @CENDATE@ | `inventory.py`, one read of the C-06 dossier bytes at that commit | The @CENTHART@ third-party artefact rows and @CENTHCELLS@ cell rows behind the counts in README.md and DESIGNATION.md, including the @CENTHSTATED@ cells that state a condition |
 
 | Route | Read on this date | Result of the read |
 |---|---|---|
@@ -972,6 +1029,34 @@ def main():
     if unlisted:
         sys.exit("the owner's Space listing carries %s with no row in the register, so the published totals would "
                  "state a coverage the read did not establish" % ", ".join(unlisted))
+    # The census section prints a zero as its headline figure, so every number in it is read here rather than
+    # carried from the dossier's prose. A grid that is not full, or a condition list that disagrees with the
+    # thermics record, would make the count a sentence about some other set of cells.
+    cen = inv.get("census") or {}
+    census_ids = [c["id"] for c in consts + rels]
+    if not cen.get("third_cells"):
+        sys.exit("the inventory carries no census read, so the section counting the conditions across published "
+                 "systems would publish figures no read produced: run inventory.py")
+    if cen.get("conditions") != census_ids:
+        sys.exit("the census block at %s names %s while the thermics record prints %s, so the per-condition table "
+                 "and the condition table above it would grade different sets"
+                 % (cen.get("short"), ", ".join(cen.get("conditions") or []), ", ".join(census_ids)))
+    if cen["cells"] != cen["artefacts"] * len(census_ids):
+        sys.exit("the census block carries %d cells over %d artefacts and %d conditions, which is not one cell per "
+                 "artefact and condition as the section describes it"
+                 % (cen["cells"], cen["artefacts"], len(census_ids)))
+    if cen["third_present"] + cen["third_none"] + cen["third_stated"] != cen["third_cells"]:
+        sys.exit("%d of %d third-party cells are graded, so the present and none figures below would not sum to the "
+                 "count of rows" % (cen["third_present"] + cen["third_none"] + cen["third_stated"],
+                                    cen["third_cells"]))
+    if cen["third_stated"]:
+        sys.exit("%d third-party cells state a condition, so the sentence reading the count as a claim about "
+                 "requirements has to be rewritten against the new figure before it is published"
+                 % cen["third_stated"])
+    own_cells = cen["cells"] - cen["third_cells"]
+    if not own_cells or cen["own_stated"] + cen["own_present"] != own_cells:
+        sys.exit("the estate's own rows cover %d of %d cells in the block, so the acceptance-side control that "
+                 "separates a zero from a broken instrument is unreadable" % (own_cells, cen["cells"]))
     rm = {
         "NAME": NAME, "LONG": DESIGNATED_LONG, "REPO": REPO_ID, "SPACE": SPACE_ID, "HOST": SPACE_HOST,
         "READAT": read_at, "AUTHOR": AUTHOR, "ORG": ORG, "PAPERPIN": pp["pin"][:7],
@@ -1004,6 +1089,13 @@ def main():
         "HFHOLDER": "%d Hugging Face logins" % len(h["hf_held"]),
         "DEVCLAIM": (titles.get("opensi.dev", "") or "no title read")[:58],
         "INSTITUTE": (titles.get("opensi.net", "") or "no title read")[:58],
+        # The census figures are counts of the dossier's own rows, read in the same run as the holders.
+        "CENREPO": cen["repo"], "CENPIN": cen["short"], "CENPATH": cen["path"], "CENDATE": cen["date"],
+        "CENBYTES": "{:,}".format(cen["bytes"]), "CENSHA": cen["sha16"], "CENBLOCK": cen["block_lines"],
+        "CENTHART": cen["third_artefacts"], "CENTHPARTIES": cen["third_parties"],
+        "CENTHCELLS": cen["third_cells"], "CENTHSTATED": cen["third_stated"],
+        "CENTHPRESENT": cen["third_present"], "CENTHNONE": cen["third_none"],
+        "CENOWNSTATED": cen["own_stated"], "CENDIST": census_dist(cen), "CENROWS": census_rows(cen),
     }
     sp = route_phrase(h["routes"])
     im = {
@@ -1137,6 +1229,12 @@ def main():
           % (len(out_map.encode()), len([r for r in em["rows"] if r["kind"] == "Space"]),
              len([r for r in em["rows"] if r["kind"] == "GitHub record"]),
              len([r for r in em["rows"] if r["kind"] == "Dataset"])))
+    print("read | census %s %s %d B sha %s block %d rows: %d third-party artefacts over %d parties on %d cells, "
+          "%d present, %d none, %d stated, own %d stated / %d present over %d artefacts"
+          % (cen["short"], cen["date"], cen["bytes"], cen["sha16"], cen["block_lines"],
+             cen["third_artefacts"], cen["third_parties"], cen["third_cells"], cen["third_present"],
+             cen["third_none"], cen["third_stated"], cen["own_stated"], cen["own_present"],
+             cen["own_artefacts"]))
     return 0
 
 

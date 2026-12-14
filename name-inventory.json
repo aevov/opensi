@@ -1,4 +1,106 @@
 {
+ "census": {
+  "artefacts": 25,
+  "block_lines": 226,
+  "bytes": 56796,
+  "cells": 200,
+  "conditions": [
+   "C-1",
+   "C-2",
+   "C-3",
+   "C-4",
+   "SEC-1",
+   "SEC-2",
+   "SEC-3",
+   "SEC-4"
+  ],
+  "date": "2026-12-14",
+  "lines": 486,
+  "own_artefacts": 2,
+  "own_named": [
+   "opensi DESIGNATION.md",
+   "thermics CONDITIONS.md"
+  ],
+  "own_present": 12,
+  "own_stated": 4,
+  "parties": 20,
+  "path": "comparisons/C-06-si-condition-census.md",
+  "per_condition": {
+   "C-1": {
+    "none": 11,
+    "present": 12,
+    "stated": 0
+   },
+   "C-2": {
+    "none": 13,
+    "present": 10,
+    "stated": 0
+   },
+   "C-3": {
+    "none": 13,
+    "present": 10,
+    "stated": 0
+   },
+   "C-4": {
+    "none": 13,
+    "present": 10,
+    "stated": 0
+   },
+   "SEC-1": {
+    "none": 23,
+    "present": 0,
+    "stated": 0
+   },
+   "SEC-2": {
+    "none": 22,
+    "present": 1,
+    "stated": 0
+   },
+   "SEC-3": {
+    "none": 10,
+    "present": 13,
+    "stated": 0
+   },
+   "SEC-4": {
+    "none": 22,
+    "present": 1,
+    "stated": 0
+   }
+  },
+  "pin": "59f4c739dd2a397ee9cd280d04985f11a52bbfe2",
+  "repo": "aevov/physics-of-intelligence",
+  "sha": "b8a5a2bf45495586c2dd05715f3d455d495cede47c2d9fd2d53a48eef911d63c",
+  "sha16": "b8a5a2bf45495586",
+  "short": "59f4c739dd2a",
+  "third_artefacts": 23,
+  "third_cells": 184,
+  "third_none": 127,
+  "third_parties": 19,
+  "third_parties_named": [
+   "Anthropic",
+   "BioSerenity",
+   "BrainLM",
+   "Brant",
+   "CBraMod",
+   "Dcode.AI",
+   "DeepSeek",
+   "EEGPT",
+   "Google DeepMind",
+   "LaBraM",
+   "Meta",
+   "NeuroLM",
+   "OpenAI",
+   "REVE",
+   "Sophontic, Inc.",
+   "TypeSafe AI",
+   "arXiv:2611.07137",
+   "arXiv:comp-gas/9303001",
+   "tristan-day-research"
+  ],
+  "third_present": 57,
+  "third_stated": 0,
+  "third_stated_artefacts": 0
+ },
  "dns": [
   {
    "a": [

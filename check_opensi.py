@@ -12,7 +12,12 @@ ESTATE-MAP.md is graded from its own side as well: the published tables are read
 compared column by column to the inventory's rows, so a retyped count, a deleted row or a total that no longer
 adds up fails even though the generator would still rebuild it.
 
-    python3 check_opensi.py            # form, drift, anchor, register and mutation cells
+The condition census is graded from the dossier's bytes. `census_cells()` reads
+`comparisons/C-06-si-condition-census.md` out of the local clone at the commit the records cite, recounts the
+`ART`, `COND` and `SUMMARY` lines in its fenced block, and requires README.md and DESIGNATION.md to print the
+recount. DESIGNATION.md is written by hand, so that is the cell which notices a stale typed figure.
+
+    python3 check_opensi.py            # form, drift, anchor, register, census, mutation and sensitivity cells
     python3 check_opensi.py --live     # also re-run inventory.py and report which rows moved
     python3 check_opensi.py --live-map # also refetch every route the register prints
 """
@@ -28,7 +33,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECORDS = ["README.md", "NAME-INVENTORY.md", "POSITION.md", "STATUS.md", "ESTATE-MAP.md"]
-SOURCE_CLONES = ["thermics-repo", "auf-papers", "qns-specification"]
+SOURCE_CLONES = ["thermics-repo", "auf-papers", "qns-specification", "physics-of-intelligence"]
 FAILS = []
 
 
@@ -94,8 +99,11 @@ def form_cells():
         report("no-token:" + name, not left, "leftover %s" % ", ".join(left) if left
                else "%d B, no unfilled token" % len(text.encode()))
         lines, fenced = text.splitlines(), fence_mask(text)
+        # A route published as one markdown link is a single token, so no wrap width makes the line shorter. The
+        # cell grades the lines the generator could re-wrap and leaves those alone.
         wide = [i for i, (l, in_fence) in enumerate(zip(lines, fenced), 1)
-                if len(l) > 100 and not in_fence and not l.lstrip().startswith("|") and "`" not in l[:4]]
+                if len(l) > 100 and not in_fence and not l.lstrip().startswith("|") and "`" not in l[:4]
+                and " " in l.strip()]
         report("width:" + name, not wide, "lines over 100 columns: %s" % wide[:6] if wide
                else "every prose line within 100 columns")
         blocks, cur = [], []
@@ -385,6 +393,157 @@ def _drop_row(d, pick):
     return victim
 
 
+CENSUS_CLONE = "physics-of-intelligence"
+CENSUS_SECTION = "## The conditions counted across published systems"
+
+
+def _census(d):
+    """The census read, refusing to grade an inventory that carries none."""
+    cen = d.get("census")
+    if not cen or not cen.get("third_cells"):
+        raise LookupError("the committed inventory carries no census read to grade")
+    return cen
+
+
+def census_recount(blob):
+    """Every figure the records print, recounted from the dossier bytes rather than from the inventory.
+
+    The block is the machine-readable half of the record: one `ART` line per artefact carrying the class the census
+    assigned it, one `COND` line per artefact and condition carrying that cell's verdict, and one `SUMMARY` line
+    carrying the grid's totals. This function re-derives the counts from those lines, so a published figure is
+    graded against a count of rows and not against the count the inventory happened to store.
+    """
+    text = blob.decode("utf-8", "replace")
+    m = re.search(r"```census\n(.*?)\n```", text, re.S)
+    if not m:
+        raise LookupError("the dossier bytes at the recorded pin carry no fenced census block")
+    block = m.group(1)
+    arts = re.findall(r"^ART party=(.*?) class=(.*?) artefact=(.*?) route=(\S+)", block, re.M)
+    cells = re.findall(r"^COND party=(.*?) artefact=(.*?) cond=(\S+) verdict=(\S+)", block, re.M)
+    summary = re.search(r"^SUMMARY artefacts=(\d+) parties=(\d+) cells=(\d+) none=(\d+) present=(\d+) "
+                        r"stated=(\d+)$", block, re.M)
+    if not arts or not cells or not summary:
+        raise LookupError("the block parses to %d ART lines, %d COND lines and %s SUMMARY line"
+                          % (len(arts), len(cells), "one" if summary else "no"))
+    own = [(p, a) for p, c, a, _ in arts if c == "own record"]
+    third = [(p, a) for p, c, a, _ in arts if c != "own record"]
+    tset, oset = set(third), set(own)
+    tcells = [c for c in cells if (c[0], c[1]) in tset]
+    ocells = [c for c in cells if (c[0], c[1]) in oset]
+    conds = sorted({c[2] for c in cells})
+
+    def count(rows, cond=None, verdict=None):
+        return len([r for r in rows if (cond is None or r[2] == cond) and (verdict is None or r[3] == verdict)])
+
+    return {
+        "sha": hashlib.sha256(blob).hexdigest(), "bytes": len(blob),
+        "rows": len([l for l in block.splitlines() if l.strip()]),
+        "conditions": conds, "artefacts": len(arts), "cells": len(cells),
+        "parties": len({p for p, _, _, _ in arts}),
+        "third_artefacts": len(third), "third_parties": len({p for p, _ in third}),
+        "third_cells": len(tcells),
+        "third_present": count(tcells, verdict="present"), "third_none": count(tcells, verdict="none"),
+        "third_stated": count(tcells, verdict="stated"),
+        "own_present": count(ocells, verdict="present"), "own_none": count(ocells, verdict="none"),
+        "own_stated": count(ocells, verdict="stated"),
+        # The census's acceptance-side control: the estate's own rows, counted the same way as every other party's.
+        "own_artefacts": len(own),
+        "per_condition": {k: (count(tcells, cond=k, verdict="stated"), count(tcells, cond=k, verdict="present"),
+                              count(tcells, cond=k, verdict="none")) for k in conds},
+        "summary": dict(zip(("artefacts", "parties", "cells", "none", "present", "stated"), summary.groups())),
+        "bounds": re.findall(r'bound="((?:[^"\\]|\\.)*)"', block),
+    }
+
+
+def census_cells():
+    """Grade the census figures in both records against a recount of the dossier bytes at the cited commit."""
+    import json
+    cen = json.load(open(os.path.join(HERE, "name-inventory.json"), encoding="utf-8")).get("census") or {}
+    readme = read("README.md")
+    if not cen:
+        report("census:dossier-pin", False, "the committed inventory carries no census section: run inventory.py")
+        return
+    clone = os.path.join(os.environ.get("OPENSI_SCRATCH", os.path.dirname(HERE)), CENSUS_CLONE)
+    shown = subprocess.run(["git", "-C", clone, "show", "%s:%s" % (cen["pin"], cen["path"])],
+                           capture_output=True)
+    if shown.returncode:
+        report("census:dossier-pin", False, "git show of %s at %s over %s failed: %s"
+               % (cen["path"], cen["short"], CENSUS_CLONE, shown.stderr.decode("utf-8", "replace")[:90]))
+        return
+    try:
+        rc = census_recount(shown.stdout)
+    except LookupError as exc:
+        report("census:dossier-pin", False, "%s" % exc)
+        return
+    tip = subprocess.run(["git", "-C", clone, "log", "-1", "--format=%H", "--", cen["path"]],
+                         capture_output=True, text=True).stdout.strip()
+    rflat = flat(readme)
+    ok = tip == cen["pin"] and cen["short"] in rflat and "blob/%s/" % cen["short"] in readme
+    report("census:dossier-pin", ok,
+           "the pin the records cite is the commit that last wrote the dossier, and README prints it" if ok
+           else "the dossier's last-writing commit reads %s, the records cite %s, printed in README: %s"
+                % (tip[:12], cen["short"], cen["short"] in rflat))
+    digs = ["as %s bytes hashing to sha256 prefix `%s`" % ("{:,}".format(rc["bytes"]), rc["sha"][:16]),
+            "%d machine-readable rows" % rc["rows"]]
+    absent = [d for d in digs if d not in rflat]
+    report("census:dossier-digest", not absent and rc["bytes"] == cen["bytes"] and rc["rows"] == cen["block_lines"],
+           "README prints the recount: %d bytes, %s, %d block rows" % (rc["bytes"], rc["sha"][:16], rc["rows"])
+           if not absent
+           else "the bytes at the pin do not give what the records print: recount %s / %s / %d rows, read %s / %s "
+                "/ %s rows, absent from README %s"
+                % (rc["bytes"], rc["sha"][:16], rc["rows"], cen["bytes"], cen["sha16"], cen["block_lines"], absent))
+    s = rc["summary"]
+    agree = (int(s["artefacts"]) == rc["artefacts"] and int(s["parties"]) == rc["parties"]
+             and int(s["cells"]) == rc["cells"]
+             and int(s["none"]) == rc["third_none"] + rc["own_none"]
+             and int(s["present"]) == rc["third_present"] + rc["own_present"]
+             and int(s["stated"]) == rc["own_stated"])
+    report("census:summary-line", agree,
+           "the dossier's own SUMMARY row repeats the recount: %s artefacts, %s cells, %s present, %s stated"
+           % (s["artefacts"], s["cells"], s["present"], s["stated"]) if agree
+           else "SUMMARY reads %s against a recount of %d artefacts, %d cells, %d present, %d stated"
+                % (s, rc["artefacts"], rc["cells"], rc["third_present"] + rc["own_present"], rc["own_stated"]))
+    table = {k: "%s %s %s" % (st, pr, no) for k, st, pr, no in
+             re.findall(r"^\| (C-\d|SEC-\d) \| (\d+) \| (\d+) \| (\d+) \|$", readme, re.M)}
+    wrong = []
+    for k in rc["conditions"]:
+        row = table.get(k)
+        want = "%d %d %d" % rc["per_condition"][k]
+        if row is None or " ".join(row.split()) != want:
+            wrong.append("%s prints %s, the recount gives %s" % (k, row or "no row", want))
+    report("census:per-condition", len(table) == len(rc["conditions"]) and not wrong,
+           "%d condition rows match the recount" % len(rc["conditions"]) if not wrong
+           else "; ".join(wrong[:3]))
+    phrases = [
+        "%d third-party artefacts over %d named parties are graded on %d cells, and %d of them state a condition"
+        % (rc["third_artefacts"], rc["third_parties"], rc["third_cells"], rc["third_stated"]),
+        "%d cells are graded `present`" % rc["third_present"],
+        "%d are graded `none`" % rc["third_none"],
+        "The %d `stated` cells in that grid belong to" % rc["own_stated"],
+        ", ".join("%s in %d" % (k, rc["per_condition"][k][1]) for k in rc["conditions"]),
+    ]
+    missing = [p for p in phrases if p not in rflat]
+    report("census:readme-phrases", not missing,
+           "%d derived phrases printed as recounted" % len(phrases) if not missing
+           else "README does not carry: %s" % "; ".join(p[:58] for p in missing))
+    sect = re.search(CENSUS_SECTION + r"[^\n]*\n(.*?)(?:\n## |\Z)", read("DESIGNATION.md"), re.S)
+    if not sect:
+        report("census:designation-phrases", False, "DESIGNATION.md carries no section titled %r" % CENSUS_SECTION)
+        report("census:designation-quotes", False, "no census section to read the quotations from")
+        return
+    dflat = flat(sect.group(1))
+    missing = [p for p in phrases if p not in dflat]
+    report("census:designation-phrases", not missing,
+           "the hand-written record repeats all %d derived figures as the recount gives them" % len(phrases)
+           if not missing else "DESIGNATION.md is stale against the block: %s" % "; ".join(p[:58] for p in missing))
+    quoted = [q for q in re.findall(r'"([^"]+)"', sect.group(1)) if len(q) >= 12]
+    bounds = " ".join(rc["bounds"])
+    stray = [q for q in quoted if " ".join(q.split()) not in bounds]
+    report("census:designation-quotes", bool(quoted) and not stray,
+           "%d quoted spans each appear as a bound= value in the block" % len(quoted) if quoted and not stray
+           else "quotation with no matching row in the block: %s" % (stray or "none harvested"))
+
+
 def mutation_cells():
     import json
     tree = temp_tree()
@@ -420,6 +579,16 @@ def mutation_cells():
                                            if r["kind"] == "GitHub record"]),
         ("map-github-ref-unresolved", lambda d: [r.update(card_ref="") for r in _map(d)["rows"]
                                                  if r["kind"] == "GitHub record"]),
+        # The census section publishes a zero as its headline figure, so the build has to refuse a read where the
+        # rows no longer give that zero, and refuse a block whose rows do not add up to a grid.
+        ("census-a-cell-states", lambda d: _census(d).update(
+            third_stated=2, third_present=_census(d)["third_present"] - 2)),
+        ("census-no-read", lambda d: d["census"].update(third_cells=0)),
+        ("census-conditions-disagree", lambda d: _census(d).update(conditions=["C-1", "C-2"])),
+        ("census-not-a-full-grid", lambda d: _census(d).update(cells=_census(d)["cells"] + 8)),
+        ("census-verdicts-uncounted", lambda d: _census(d).update(third_none=_census(d)["third_none"] - 40)),
+        ("census-own-rows-gone", lambda d: _census(d).update(own_stated=0, own_present=0)),
+        ("census-pin-blank", lambda d: _census(d).update(short="")),
     ]
     try:
         for name, edit in cells:
@@ -470,6 +639,13 @@ def sensitivity_cells():
             d, lambda em: sorted(r["route"] for r in em["rows"] if r["kind"] == "GitHub record")[0])),
         # One record's branch renamed: the Branch column and the by-branch sentence both have to move.
         ("map-branch-renamed", lambda d: _row_with(d, "card_ref", "main", "GitHub record").update(card_ref="trunk")),
+        # Each census figure has to move when the block behind it moves, or the section is prose about a number.
+        ("census-parties-moved", lambda d: _census(d).update(third_parties=_census(d)["third_parties"] - 1)),
+        ("census-block-rows-moved", lambda d: _census(d).update(block_lines=_census(d)["block_lines"] + 1)),
+        ("census-digest-moved", lambda d: _census(d).update(sha16="0" * 16)),
+        ("census-sec3-present-moved", lambda d: _census(d)["per_condition"]["SEC-3"].update(
+            present=_census(d)["per_condition"]["SEC-3"]["present"] - 3,
+            none=_census(d)["per_condition"]["SEC-3"]["none"] + 3)),
     ]
     try:
         for name, edit in cells:
@@ -527,14 +703,16 @@ def live_map_cell():
 
 
 def main():
-    if not all(os.path.isdir(os.path.join(os.environ.get("OPENSI_SCRATCH", os.path.dirname(HERE)), d))
-               for d in SOURCE_CLONES):
-        sys.exit("the pinned source clones are not reachable; set OPENSI_SCRATCH to the directory "
-                 "carrying thermics-repo, auf-papers and qns-specification")
+    scratch = os.environ.get("OPENSI_SCRATCH", os.path.dirname(HERE))
+    missing = [d for d in SOURCE_CLONES if not os.path.isdir(os.path.join(scratch, d))]
+    if missing:
+        sys.exit("the pinned source clones are not reachable; set OPENSI_SCRATCH to the directory carrying %s "
+                 "(absent: %s)" % (", ".join(SOURCE_CLONES), ", ".join(missing)))
     form_cells()
     drift_cell()
     anchor_cells()
     map_cells()
+    census_cells()
     mutation_cells()
     sensitivity_cells()
     if "--live" in sys.argv:

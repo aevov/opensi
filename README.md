@@ -61,6 +61,55 @@ enforceable exclusion: anyone may use the words "open" and "SI" in marketing, in
 in a political statement, and this estate's own register records the holders of this exact string on
 GitHub, on Hugging Face and in the domain system instead of contesting them.
 
+## The conditions counted across published systems
+
+The class is a comparative claim, and this estate publishes it as a count taken from a sibling
+record. That record is the condition census, published at
+
+[comparisons/C-06-si-condition-census.md](https://github.com/aevov/physics-of-intelligence/blob/59f4c739dd2a/comparisons/C-06-si-condition-census.md)
+
+and read at commit `59f4c739dd2a` (2026-12-14) as 56,796 bytes hashing to sha256 prefix
+`b8a5a2bf45495586`. Its fenced `census` block is 226 machine-readable rows: one `ART` line per
+artefact, one `COND` line per artefact and condition, and one `SUMMARY` line carrying the totals, so
+every figure below is a count of those lines rather than a sentence about them.
+
+23 third-party artefacts over 19 named parties are graded on 184 cells, and 0 of them state a
+condition as a property of the system the artefact describes. 57 cells are graded `present`, where
+the matched term is doing some other work in the sentence, and 127 are graded `none`. The 4 `stated`
+cells in that grid belong to this estate's own `CONDITIONS.md`, graded by the same read. The
+estate's artefacts are placed inside the census so that a result of all zeros is distinguishable
+from an instrument that cannot return a nonzero verdict.
+
+Counted per condition over the same cells: C-1 in 12, C-2 in 10, C-3 in 10, C-4 in 10, SEC-1 in 0,
+SEC-2 in 1, SEC-3 in 13, SEC-4 in 1.
+
+| Condition | stating it of the system described | term doing other work | term absent |
+|---|---|---|---|
+| C-1 | 0 | 12 | 11 |
+| C-2 | 0 | 10 | 13 |
+| C-3 | 0 | 10 | 13 |
+| C-4 | 0 | 10 | 13 |
+| SEC-1 | 0 | 0 | 23 |
+| SEC-2 | 0 | 1 | 22 |
+| SEC-3 | 0 | 13 | 10 |
+| SEC-4 | 0 | 1 | 22 |
+
+The bounds travel with that count as the dossier publishes them, in its section 9, rather than as
+additions made here. It grades published descriptions rather than machines: a `none` cell says the
+artefact does not state the condition, which that section reads as the only thing a reader of a page
+can check. Its population is the 23 artefacts its section 3 lists, not every system in the field. It
+claims no ranking of any party, and it accepts no capability figure, benchmark score or parameter
+count from the material it reads.
+
+What the count supports is a statement about requirements. The 8 conditions describe a substrate
+whose geometry, coherence variable, energy budget and thermal load are properties of the machine's
+own state, with the relational group read as a mirror relation at substrate level, a topological
+fixed point, a biological coupling lane and a hardware primitive. A system built to satisfy them
+needs a quantum, resonance and sentience native environment, and 0 of the 23 third-party artefacts
+read above state any of the 8 as a property of what they describe. This estate's own surfaces for
+that class are published on the naming layer the next section reads: `opensi.quantum` and
+`opensi.q`, resolved through Quantum Name Service rather than through a conventional browser.
+
 ## Where the name resolves
 
 `opensi` is not held by this estate as a registered domain, and it is not held here as a login on
@@ -126,12 +175,12 @@ to satisfy. Neither is an argument about a third party's use of a word.
 
 | Path | Written by | What it carries |
 |---|---|---|
-| `README.md` | `make_record.py` | The designation's own summary: the class, the conditions, the naming route, the surfaces |
+| `README.md` | `make_record.py` | The designation's own summary: the class, the conditions, the census of those conditions across published systems, the naming route, the surfaces |
 | `NAME-INVENTORY.md` | `make_record.py` | The holder register: GitHub, Hugging Face, domain, RDAP, served title, root delegation |
 | `POSITION.md` | `make_record.py` | The positioning sentence and the two dated artefacts it rests on |
 | `ESTATE-MAP.md` | `make_record.py` | The placement register: every surface this estate publishes, with the count of the name on each card and page, and the read date |
 | `STATUS.md` | `make_record.py` | The read register: which instrument produced each figure, and at what moment |
-| `DESIGNATION.md` | not regenerated | The direction the owner gave, the three reasons no account rename was performed, and the limits of what a definition asserts |
+| `DESIGNATION.md` | not regenerated | The direction the owner gave, the three reasons no account rename was performed, the census read the summary above cites, and the limits of what a definition asserts |
 | `name-inventory.json` | `inventory.py` | The raw reads every record above is derived from |
 | `inventory.py` | not regenerated | The instrument that takes the reads and writes the inventory |
 | `make_record.py` | not regenerated | The generator that turns the inventory into the four records |
