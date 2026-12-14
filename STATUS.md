@@ -1,0 +1,27 @@
+# Read dates and what each one bounds
+
+Every dated figure in this repository comes from one of the reads below. A row is a statement about
+the moment its read was taken, and `check_opensi.py` refuses the record when the published row and a
+fresh read disagree.
+
+| Read | Taken | Instrument | What it bounds |
+|---|---|---|---|
+| Holder inventory | 2026-12-14T06:05:39Z | `inventory.py` | The GitHub, Hugging Face, DNS, RDAP and served-title rows in NAME-INVENTORY.md |
+| Conditions record | commit `4b1de42b0f25`, 2026-12-14 | `git show` over aevov/thermics | The 8 conditions and the status each row prints, including the 4 rows labelled not graded |
+| Source papers | commit `43f4fd5` | `git show` plus `pdftotext` over aevov/auf-papers | The two definition sentences and the papers' own bound quoted in README.md |
+| Naming specification | commit `afcda63` | `git show` over aevov/qns-specification | The register, resolve and extension route lines cited in README.md |
+| Resolver reachability | 2026-12-14T06:05:39Z | `inventory.py` | Whether the naming route is stated as live. On this read it is stated as specified and not reached |
+| Laws card | 2026-12-14T06:05:39Z | HTTP read of the Space's card bytes | The 15,878 bytes and the digest quoted for the six governance sentences |
+| Positioning | 2026-12-14T06:05:39Z | `inventory.py` | The two dated artefact rows and the bound sentence in POSITION.md |
+
+| Route | Read on this date | Result of the read |
+|---|---|---|
+| aevov/opensi (not served), aevov/open-si (not served) | 2026-12-14T06:05:39Z | the repository routes this designation is placed on |
+| spaces/wpwakanda/opensi 401, spaces/WaAkanda/opensi 401, spaces/wpwakanda/open-si 401 | 2026-12-14T06:05:39Z | the Space routes this designation is placed on |
+
+## What moves when a read is re-taken
+
+Re-running `inventory.py` changes `read_at`, and the generator refuses a build whose `read_at` is
+not the designation date 2026-12-14, so a later reader re-reads rather than republishes stale rows.
+A third party may register, rename or republish a holder at any time; the rows above state what was
+returned on the date named beside them.

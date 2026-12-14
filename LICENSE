@@ -1,0 +1,79 @@
+Licence terms for this repository
+
+Copyright (c) 2026 Babatope Afolabi · WPWakanda LLC d/b/a Aevov Corporation.
+ORCID 0009-0002-9146-2587. Designation 2026-12-14, version 1.0.
+
+This repository distinguishes three classes of material: the records, the instruments that re-derive
+them, and the systems they describe. The first two carry a licence, the third does not. Read each
+section before reusing anything.
+
+1. RECORDS — CC BY 4.0
+
+The prose and tables in README.md, NAME-INVENTORY.md, POSITION.md, DESIGNATION.md, STATUS.md and
+CITATION.bib are licensed under the Creative Commons Attribution 4.0 International licence. The
+canonical text is at https://creativecommons.org/licenses/by/4.0/legalcode and the human-readable
+summary at https://creativecommons.org/licenses/by/4.0/deed.en
+
+You may copy, redistribute, adapt and build commercially on these records on one condition:
+attribution. Credit as
+
+    Babatope Afolabi, "Open SI: the designation, the name inventory and the conditions it attaches
+    to", Aevov / WPWakanda LLC, 2026. ORCID 0009-0002-9146-2587.
+
+and link to this repository. Where a string, page or record read here belongs to a third party,
+including the GitHub and Hugging Face accounts named in NAME-INVENTORY.md, the domain registrations
+listed there, the two source PDFs in aevov/auf-papers, the thermic conditions record in
+aevov/thermics, the naming specification in aevov/qns-specification, the Zenodo deposit and the
+announcement page cited in POSITION.md, that party's own terms continue to apply to it. This
+repository claims no right in any third party's name.
+
+2. INSTRUMENTS — CC BY 4.0
+
+inventory.py, make_record.py and check_opensi.py are the record's verification path: they take the
+holder reads, derive every figure the records publish, and refuse the build when a published row and
+a fresh read disagree. They carry the same licence as the records, so a reader can rerun them against
+a clone and compare output. They are published to make the reads checkable, not as reference code for
+a scraping tool.
+
+3. MECHANISMS — NOT LICENSED BY THIS REPOSITORY
+
+Nothing here grants any right to the executable material the records describe. That includes the
+substrate layout, the mirror operator as a hardware primitive, the biological coupling lane and its
+measurement path, the resolution service named in aevov/qns-specification and its browser-side
+lookup, and every implementation detail of a running system in the Aevov estate.
+
+Those are trade secrets of WPWakanda LLC d/b/a Aevov Corporation. They are not published here or
+elsewhere in this account, and are available only under a written agreement. The estate's published
+position on this is stated in aevov/universal-brain-model paper 04 §8 as: concept and priority
+public, mechanism licensed. Contact: https://github.com/aevov
+
+4. WHAT THE DESIGNATION DOES AND DOES NOT EXCLUDE
+
+The designation states physical conditions a substrate has to satisfy before a word like sentience is
+used of it, and it publishes each condition's status as the source record prints it, including the
+rows that record labels as not graded. That is a definition, not an enforceable exclusion. Anyone may
+use the words "open" and "SI" in marketing, in a product name, or in a political statement, and
+NAME-INVENTORY.md lists the holders of this exact string on GitHub, on Hugging Face and in the domain
+system with the date of each read rather than contesting them.
+
+The class names, the condition numbering used in README.md, the dated holder reads, and the dated
+reading of the two naming systems in NAME-INVENTORY.md are published here as prior art. Publication
+is not a grant of licence and not a waiver of any claim.
+
+5. MATERIAL ABOUT TRADITIONS
+
+This repository uses terms drawn from living traditions: the cosmological vocabulary of the
+framework's root, and the physics-of-intelligence vocabulary it formalises. Those traditions are not
+this author's invention and no claim is made to own them. Where a tradition's concept is used as a
+technical term, the term is the author's formalisation and the concept belongs to the tradition,
+which is named as such.
+
+6. NO WARRANTY
+
+The records are provided as they are, without warranty of any kind, express or implied, to the extent
+permitted by applicable law. The holder rows are DNS, RDAP and HTTP reads taken on a stated date
+against surfaces open to the reader, and a surface that moves moves a row; STATUS.md names the date of
+each read and the control that bounds it. Statements about third parties' systems describe their
+published material and are not claims about undisclosed internals. This repository states no price,
+makes no offering, contains no projection of value, and asserts no capability that a dated record does
+not carry.

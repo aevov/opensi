@@ -1,0 +1,465 @@
+{
+ "dns": [
+  {
+   "a": [
+    "165.160.13.20",
+    "165.160.15.20"
+   ],
+   "label": "opensi.com",
+   "resolved": true
+  },
+  {
+   "a": [
+    "165.160.13.20",
+    "165.160.15.20"
+   ],
+   "label": "opensi.io",
+   "resolved": true
+  },
+  {
+   "a": [
+    "44.232.173.249",
+    "52.40.42.113"
+   ],
+   "label": "opensi.ai",
+   "resolved": true
+  },
+  {
+   "a": [
+    "104.21.31.97",
+    "172.67.176.47"
+   ],
+   "label": "opensi.net",
+   "resolved": true
+  },
+  {
+   "a": [
+    "49.212.7.57"
+   ],
+   "label": "opensi.org",
+   "resolved": true
+  },
+  {
+   "a": [
+    "15.197.225.128",
+    "3.33.251.168"
+   ],
+   "label": "opensi.dev",
+   "resolved": true
+  },
+  {
+   "a": [
+    "52.20.84.62"
+   ],
+   "label": "opensi.app",
+   "resolved": true
+  },
+  {
+   "a": [],
+   "label": "opensi.quantum",
+   "resolved": false
+  },
+  {
+   "a": [],
+   "label": "opensi.q",
+   "resolved": false
+  }
+ ],
+ "dns_control": [
+  {
+   "a": [],
+   "label": "zz4m7l7fq7x.com",
+   "resolved": false
+  },
+  {
+   "a": [],
+   "label": "zzdinxkth6x.io",
+   "resolved": false
+  }
+ ],
+ "estate_account": {
+  "created": "2024-02-10",
+  "display": "Aevov SI Technologies",
+  "http": 200,
+  "login": "aevov",
+  "name": "aevov",
+  "repos": 95,
+  "type": "User"
+ },
+ "estate_routes": [
+  {
+   "host": "github.com",
+   "http": 404,
+   "route": "aevov/opensi",
+   "taken": false
+  },
+  {
+   "host": "github.com",
+   "http": 404,
+   "route": "aevov/open-si",
+   "taken": false
+  },
+  {
+   "host": "huggingface.co",
+   "http": 401,
+   "route": "spaces/wpwakanda/opensi",
+   "taken": false
+  },
+  {
+   "host": "huggingface.co",
+   "http": 401,
+   "route": "spaces/WaAkanda/opensi",
+   "taken": false
+  },
+  {
+   "host": "huggingface.co",
+   "http": 401,
+   "route": "spaces/wpwakanda/open-si",
+   "taken": false
+  }
+ ],
+ "github": [
+  {
+   "bio": "\u0414\u043e\u043c \u0434\u043b\u044f OpenSI",
+   "created": "2020-03-10",
+   "display": "OpenSI Crafters",
+   "held": true,
+   "last_push": "2026-09-06",
+   "login": "opensi",
+   "name": "opensi",
+   "repo_names": [
+    "opensi-editor"
+   ],
+   "repos": 1,
+   "status": 200,
+   "type": "Organization"
+  },
+  {
+   "bio": "",
+   "created": "2020-02-19",
+   "display": "OPEN SI",
+   "held": true,
+   "last_push": "2020-08-11",
+   "login": "OPEN-SI",
+   "name": "open-si",
+   "repo_names": [
+    "benin-citizen-portal",
+    "chatwoot",
+    "blurhash",
+    "hmdm-server"
+   ],
+   "repos": 4,
+   "status": 200,
+   "type": "Organization"
+  },
+  {
+   "bio": "\u0414\u043e\u043c \u0434\u043b\u044f OpenSI",
+   "created": "2020-03-10",
+   "display": "OpenSI Crafters",
+   "held": true,
+   "last_push": "2026-09-06",
+   "login": "opensi",
+   "name": "OpenSI",
+   "repo_names": [
+    "opensi-editor"
+   ],
+   "repos": 1,
+   "status": 200,
+   "type": "Organization"
+  },
+  {
+   "held": false,
+   "name": "opensi-aevov",
+   "status": 404
+  },
+  {
+   "held": false,
+   "name": "opensi-project",
+   "status": 404
+  },
+  {
+   "held": false,
+   "name": "opensi-labs",
+   "status": 404
+  },
+  {
+   "bio": "OpenSI is an institute for open-source communities to collaborate in solving real-world pr",
+   "created": "2021-12-06",
+   "display": "OpenSI",
+   "held": true,
+   "last_push": "2026-12-14",
+   "login": "TheOpenSI",
+   "name": "theopensi",
+   "repo_names": [
+    "QML-QPF",
+    "RAG",
+    "cosmic-core",
+    "SmartGate",
+    "SYNKRASIS",
+    "OpenWebUI-CoSMIC",
+    "imu2pose-sionna",
+    "pipelines-openwebui",
+    "EggVision",
+    "CoSMIC-CoachingWriter",
+    "cosmic-openwebui",
+    "ALPHA",
+    "cosmic-platform",
+    "chunkbench",
+    "cosmic-db",
+    "cosmic-docker",
+    "CoSMIC_starter",
+    "cosmic-docs",
+    "cosmic-auth"
+   ],
+   "repos": 19,
+   "status": 200,
+   "type": "Organization"
+  }
+ ],
+ "huggingface": [
+  {
+   "canonical": "https://huggingface.co/OpenSI",
+   "control_http": 404,
+   "datasets_count": 0,
+   "datasets_ids": [],
+   "held": true,
+   "http": 200,
+   "models_count": 2,
+   "models_ids": [
+    "OpenSI/cognitive_AI",
+    "OpenSI/cognitive_AI_chess"
+   ],
+   "name": "opensi",
+   "spaces_count": 0,
+   "spaces_ids": []
+  },
+  {
+   "canonical": "https://huggingface.co/open-si",
+   "control_http": 404,
+   "datasets_count": 0,
+   "datasets_ids": [],
+   "held": true,
+   "http": 200,
+   "models_count": 0,
+   "models_ids": [],
+   "name": "open-si",
+   "spaces_count": 0,
+   "spaces_ids": []
+  },
+  {
+   "canonical": "https://huggingface.co/OpenSI",
+   "control_http": 404,
+   "datasets_count": 0,
+   "datasets_ids": [],
+   "held": true,
+   "http": 200,
+   "models_count": 2,
+   "models_ids": [
+    "OpenSI/cognitive_AI",
+    "OpenSI/cognitive_AI_chess"
+   ],
+   "name": "OpenSI",
+   "spaces_count": 0,
+   "spaces_ids": []
+  }
+ ],
+ "position": {
+  "announcement": {
+   "artefacts": [
+    "https://cdn.openai.com/pdf/315b36cd-ec98-4023-8342-93345194ece1/euler.pdf",
+    "https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf",
+    "https://github.com/openai/NavierStokesAndEuler"
+   ],
+   "bytes": 407191,
+   "date": "September 8, 2026",
+   "date_iso": "2026-09-08",
+   "http": 200,
+   "lead": "We\u2019re sharing a solution to the Navier\u2013Stokes existence and smoothness problem, one of the Millennium Prize Problems.",
+   "url": "https://openai.com/index/navier-stokes-solution/"
+  },
+  "estate_bound": {
+   "bytes": 5022,
+   "http": 200,
+   "sentence": "It does not claim a completed proof of either half of the Clay problem.",
+   "url": "https://huggingface.co/spaces/wpwakanda/yang-mills-priority/resolve/main/README.md"
+  },
+  "zenodo": {
+   "created": "2026-03-25T21:17:31.652652+00:00",
+   "creators": [
+    "Afolabi, Babatope Jesse"
+   ],
+   "doi": "10.5281/zenodo.19226112",
+   "files": [
+    {
+     "md5": "md5:f8eef0c42fdb36df5a92e1ca0397a37e",
+     "name": "AUF_Millennium_Prize_Applications.docx",
+     "size": 24331
+    }
+   ],
+   "http": 200,
+   "published": "2026-03-25",
+   "status": "published",
+   "title": "Afolabi Unified Framework Applications to the Millennium Prize Problems: Yang\u2013Mills Mass Gap and Navier\u2013Stokes Regularity via Z_M Field Impedance and Kuramoto Collective Coherence",
+   "type": "preprint",
+   "updated": "2026-03-25T21:18:54.105383+00:00"
+  }
+ },
+ "rdap": [
+  {
+   "created": "",
+   "domain": "opensi.com",
+   "expires": "",
+   "rdap": 200,
+   "registrar": "CSC Corporate Domains, Inc.",
+   "status": [
+    "client transfer prohibited"
+   ]
+  },
+  {
+   "created": "",
+   "domain": "opensi.io",
+   "expires": "",
+   "rdap": 200,
+   "registrar": "CSC Corporate Domains, Inc.",
+   "status": [
+    "client transfer prohibited"
+   ]
+  },
+  {
+   "domain": "opensi.ai",
+   "rdap": 0
+  },
+  {
+   "created": "",
+   "domain": "opensi.net",
+   "expires": "",
+   "rdap": 200,
+   "registrar": "GoDaddy.com, LLC",
+   "status": [
+    "client delete prohibited",
+    "client renew prohibited",
+    "client transfer prohibited",
+    "client update prohibited"
+   ]
+  },
+  {
+   "domain": "opensi.org",
+   "rdap": 0
+  }
+ ],
+ "read_at": "2026-12-14T06:05:39Z",
+ "resolver": {
+  "hosts": [
+   {
+    "a": [],
+    "host": "qns.cr8os.cloud",
+    "label": "qns.cr8os.cloud",
+    "resolved": false
+   },
+   {
+    "a": [],
+    "host": "docs.qns.cr8os.cloud",
+    "label": "docs.qns.cr8os.cloud",
+    "resolved": false
+   },
+   {
+    "a": [
+     "104.21.2.184",
+     "172.67.129.140"
+    ],
+    "host": "cr8os.cloud",
+    "label": "cr8os.cloud",
+    "resolved": true
+   },
+   {
+    "a": [
+     "104.21.66.80",
+     "172.67.157.132"
+    ],
+    "host": "my.quantumcloud.one",
+    "label": "my.quantumcloud.one",
+    "resolved": true
+   }
+  ],
+  "resolve": [
+   {
+    "bytes": 0,
+    "first": "",
+    "http": 0,
+    "name": "opensi.q",
+    "url": "https://qns.cr8os.cloud/v1/resolve/opensi.q"
+   },
+   {
+    "bytes": 0,
+    "first": "",
+    "http": 0,
+    "name": "myapp.q",
+    "url": "https://qns.cr8os.cloud/v1/resolve/myapp.q"
+   }
+  ]
+ },
+ "root": [
+  {
+   "control": [],
+   "delegated": false,
+   "ns": [],
+   "tld": "quantum"
+  },
+  {
+   "control": [],
+   "delegated": false,
+   "ns": [],
+   "tld": "q"
+  },
+  {
+   "control": [],
+   "delegated": true,
+   "ns": [
+    "m.gtld-servers.net.",
+    "f.gtld-servers.net.",
+    "j.gtld-servers.net."
+   ],
+   "tld": "com"
+  },
+  {
+   "control": [],
+   "delegated": true,
+   "ns": [
+    "v2n1.nic.ai.",
+    "v0n3.nic.ai.",
+    "v0n1.nic.ai."
+   ],
+   "tld": "ai"
+  }
+ ],
+ "served_titles": [
+  {
+   "domain": "opensi.com",
+   "title": ""
+  },
+  {
+   "domain": "opensi.io",
+   "title": ""
+  },
+  {
+   "domain": "opensi.ai",
+   "title": "opensi.ai for sale | Spaceship.com"
+  },
+  {
+   "domain": "opensi.net",
+   "title": "Open Source Institute (OpenSI) | University of Canberra"
+  },
+  {
+   "domain": "opensi.org",
+   "title": "\u79d2\u901f\u306e\u30b0\u30ea\u30c3\u30c9\u3002 \u2014 \u9752\u5c71\u30e1\u30a4\u30f3\u30e9\u30f3\u30c9\u306e\u55b6\u696d\u6642\u9593\u304c\u63d0\u793a\u3059\u308b\u3001\u6642\u9593\u7d4c\u6e08\u5b66\u306e\u89e3 - \u6c7a\u65ad\u306e\u30e9\u30b0\uff08\u30bf\u30a4\u30e0\u30ed\u30b9\uff09\u3092\u5f15\u304d\u7b97\u305b\u3088\u3002\u60c5\u5831\u304c\u6700\u9ad8\u5024\u3067\u8108\u52d5\u3059\u308b\u305d\u306e\u4e00\u77ac\u3092\u3001\u4e0d\u673d\u306e\u30f4\u30a3\u30f3\u30c6\u30fc\u30b8\u8cc7\u7523\u3078\u3068\u56fa\u5b9a\uff08\u30ed\u30c3\u30af\uff09\u3059\u308b\u898f\u5f8b\u3002"
+  },
+  {
+   "domain": "opensi.dev",
+   "title": "Open Superintelligence | Aerospace-Grade Superintelligence for Enterprise"
+  },
+  {
+   "domain": "opensi.app",
+   "title": ""
+  }
+ ]
+}

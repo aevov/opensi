@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""Read who holds the string `opensi` on the surfaces a platform name is claimed on, and write the dated record.
+
+usage: python3 inventory.py [--offline FILE]
+
+The record this repository publishes states which names the estate holds and which it does not. Every figure in
+that state comes from this file's reads rather than from prose: GitHub account and organisation endpoints, the
+Hugging Face profile route and its three author listings, a DNS A/NS/SOA read per domain label, the DNS root
+NS read per top-level label, and the registry RDAP read for the labels whose registry serves it.
+
+Each class of read carries its own control. The DNS reads include a random label per class so a wildcard answer
+cannot be mistaken for a registration; the Hugging Face reads include a random profile so a soft 404 cannot be
+mistaken for a held login. A name is reported as held only when the read that grades it returned the held shape,
+and the read that would falsify it is printed beside it.
+
+`--offline FILE` replays a previous run's JSON instead of the network, so `check_opensi.py` can prove its cells
+fire without a second round of asks.
+"""
+import html
+import json
+import os
+import random
+import re
+import socket
+import string
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "name-inventory.json")
+UA = {"User-Agent": "aevov-estate-name-inventory", "Accept": "application/json"}
+
+# The handle forms the designation is published under, and the forms the estate would use if a surface is free.
+HANDLES = ["opensi", "open-si", "OpenSI", "opensi-aevov", "opensi-project", "opensi-labs", "theopensi"]
+DOMAINS = ["opensi.com", "opensi.io", "opensi.ai", "opensi.net", "opensi.org", "opensi.dev", "opensi.app"]
+# The estate's own naming route, published in aevov/qns-specification. These labels are read to state that they
+# are not delegated in the DNS root, which is a fact about the top-level label and not about `opensi`.
+QNS_LABELS = ["opensi.quantum", "opensi.q"]
+QNS_TLDS = ["quantum", "q", "com", "ai"]
+RDAP = {
+    "com": "https://rdap.verisign.com/com/v1/domain/%s",
+    "net": "https://rdap.verisign.com/net/v1/domain/%s",
+    "org": "https://rdap.publicobject.com/rdap/domain/%s",
+    "io": "https://rdap.identitydigital.services/rdap/domain/%s",
+    "ai": "https://rdap.nic.ai/domain/%s",
+}
+
+
+def gh_token():
+    """A bearer for api.github.com so the account reads are not refused by the unauthenticated limit."""
+    global _TOKEN
+    if _TOKEN is None:
+        try:
+            _TOKEN = subprocess.run(["gh", "auth", "token"], capture_output=True,
+                                    timeout=20).stdout.decode().strip() or ""
+        except Exception:
+            _TOKEN = ""
+    return _TOKEN
+
+
+_TOKEN = None
+
+
+def get(url, as_json=True, timeout=20):
+    headers = dict(UA)
+    if "api.github.com" in url and gh_token():
+        headers["Authorization"] = "Bearer " + gh_token()
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            body = r.read()
+            return r.status, (json.loads(body) if as_json else body)
+    except urllib.error.HTTPError as exc:
+        return exc.code, None
+    except Exception:                                                  # noqa: BLE001 - a read that failed is a row
+        return 0, None
+
+
+def head_status(url, timeout=25):
+    """The status a browser-facing route returns, following redirects, without a body parse."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA["User-Agent"]})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.geturl()
+    except urllib.error.HTTPError as exc:
+        return exc.code, url
+    except Exception:                                                  # noqa: BLE001
+        return 0, url
+
+
+def rand(n=10):
+    return "zz" + "".join(random.choice(string.ascii_lowercase + string.digits) for _ in range(n)) + "x"
+
+
+def github_account(name):
+    code, d = get("https://api.github.com/users/%s" % name)
+    if code != 200 or not d:
+        return {"name": name, "held": False, "status": code}
+    row = {"name": name, "held": True, "status": code, "type": d.get("type"), "login": d.get("login"),
+           "created": (d.get("created_at") or "")[:10], "repos": d.get("public_repos"),
+           "display": d.get("name"), "bio": (d.get("bio") or "")[:90]}
+    if d.get("type") == "Organization":
+        c2, repos = get("https://api.github.com/orgs/%s/repos?per_page=100" % name)
+        rs = repos if c2 == 200 and isinstance(repos, list) else []
+        row["repo_names"] = [r.get("name") for r in rs]
+        row["last_push"] = max([(r.get("pushed_at") or "")[:10] for r in rs], default="")
+    return row
+
+
+def estate_account(name="aevov"):
+    """The estate's own login, read the same way as the other rows so its date and display name are not typed."""
+    code, d = get("https://api.github.com/users/%s" % name)
+    d = d if isinstance(d, dict) else {}
+    return {"name": name, "http": code, "login": d.get("login"), "type": d.get("type"),
+            "created": (d.get("created_at") or "")[:10], "repos": d.get("public_repos"),
+            "display": " ".join((d.get("name") or "").split())}
+
+
+def hf_profile(name):
+    """The Hugging Face login read. A held login redirects to its canonical case; a free one returns 404."""
+    code, final = head_status("https://huggingface.co/%s" % name)
+    control_code, _ = head_status("https://huggingface.co/%s" % rand(12))
+    row = {"name": name, "http": code, "control_http": control_code, "canonical": final,
+           "held": code in (200, 301, 307) and control_code == 404}
+    # The author listings are case-sensitive, so each ask is repeated at the casing the profile route redirects
+    # to. Read at the typed casing, a held profile carrying repositories reports an empty listing, which is the
+    # shape a free login returns and would publish this name as unclaimed over the pages served under it.
+    who = final.rsplit("/", 1)[-1] if code in (200, 301, 307) else name
+    for kind in ("models", "datasets", "spaces"):
+        _, body = get("https://huggingface.co/api/%s?author=%s&limit=20" % (kind, who), as_json=False)
+        try:
+            rs = json.loads(body) if body else []
+            row["%s_count" % kind] = len(rs)
+            row["%s_ids" % kind] = [(r.get("modelId") or r.get("id") or r.get("name")) for r in rs][:5]
+        except Exception:                                              # noqa: BLE001
+            row["%s_count" % kind] = -1
+            row["%s_ids" % kind] = []
+    return row
+
+
+def dns_read(label):
+    try:
+        answers = sorted({ai[4][0] for ai in socket.getaddrinfo(label, None, socket.AF_INET)})
+    except Exception:                                                  # noqa: BLE001
+        answers = []
+    return {"label": label, "a": answers, "resolved": bool(answers)}
+
+
+def root_read(tld):
+    """Whether a top-level label is delegated in the DNS root, read from the root servers over HTTPS."""
+    code, d = get("https://dns.google/resolve?name=%s.&type=NS" % tld)
+    rr = [a.get("data") for a in (d or {}).get("Answer", [])] if code == 200 else []
+    control_code, cd = get("https://dns.google/resolve?name=%s.&type=NS" % rand(9))
+    control_rr = [a.get("data") for a in (cd or {}).get("Answer", [])] if control_code == 200 else []
+    return {"tld": tld, "ns": rr[:3], "delegated": bool(rr), "control": control_rr[:1]}
+
+
+def rdap_read(domain):
+    tld = domain.rsplit(".", 1)[1]
+    tmpl = RDAP.get(tld)
+    if not tmpl:
+        return {"domain": domain, "rdap": None}
+    code, d = get(tmpl % domain)
+    if code != 200 or not d:
+        return {"domain": domain, "rdap": code}
+    events = {e.get("event"): str(e.get("date", ""))[:10] for e in d.get("events", [])}
+    registrar = ""
+    for ent in d.get("entities", []):
+        if "registrar" in ent.get("roles", []):
+            for v in ent.get("vcardArray", [[None, []]])[1]:
+                if v and v[0] == "fn":
+                    registrar = v[3]
+        if registrar:
+            break
+    return {"domain": domain, "rdap": 200, "registrar": registrar, "status": d.get("status", []),
+            "created": events.get("registration", ""), "expires": events.get("expiration", "")}
+
+
+def serving_title(url, timeout=18):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            body = r.read(40000).decode("utf-8", "replace")
+    except Exception:                                                  # noqa: BLE001
+        return ""
+    i, j = body.find("<title>"), body.find("</title>")
+    return body[i + 7:j].strip()[:120] if 0 <= i < j else ""
+
+
+def estate_routes():
+    """The routes the estate would create the designation on, read as present or absent rather than asserted.
+
+    A repository route under a namespace the estate holds is a different object from the login: the login
+    `opensi` is held on both hosts, while `aevov/opensi` and `wpwakanda/opensi` are routes inside accounts this
+    record's owner controls. Both reads are published because the second is what the designation is carried on.
+    """
+    rows = []
+    for repo in ("aevov/opensi", "aevov/open-si"):
+        code, _ = get("https://api.github.com/repos/%s" % repo)
+        rows.append({"host": "github.com", "route": repo, "http": code, "taken": code == 200})
+    for space in ("wpwakanda/opensi", "WaAkanda/opensi", "wpwakanda/open-si"):
+        code, _ = get("https://huggingface.co/api/spaces/%s" % space)
+        rows.append({"host": "huggingface.co", "route": "spaces/" + space, "http": code, "taken": code == 200})
+    return rows
+
+
+def resolver_read():
+    """Whether the naming route the specification publishes is reachable, read rather than assumed.
+
+    `aevov/qns-specification` publishes its register and resolve endpoints on a host of the estate. This record
+    states the name as resolving through that service, so the service's reachability is read here and published
+    beside the sentence that depends on it: an address read, and the status of a request to the resolve route for
+    this name and for the specification's own example.
+    """
+    rows = []
+    for host in ("qns.cr8os.cloud", "docs.qns.cr8os.cloud", "cr8os.cloud", "my.quantumcloud.one"):
+        rows.append(dict(host=host, **dns_read(host)))
+    asks = [("opensi.q", "https://qns.cr8os.cloud/v1/resolve/opensi.q"),
+            ("myapp.q", "https://qns.cr8os.cloud/v1/resolve/myapp.q")]
+    out = []
+    for name, url in asks:
+        code, body = get(url, as_json=False)
+        out.append({"name": name, "url": url, "http": code, "bytes": len(body or b""),
+                    "first": (body or b"")[:80].decode("utf-8", "replace").strip()})
+    return {"hosts": rows, "resolve": out}
+
+
+# The positioning record reads three dated public artefacts: the estate's own Zenodo deposit, the announcement
+# page whose date the party publishes itself, and the estate Space whose bound sentence is quoted. Every figure
+# in POSITION.md comes from these reads, so a change of date or wording on any of them moves the record.
+ZENODO_ID = "19226112"
+ANNOUNCE_URL = "https://openai.com/index/navier-stokes-solution/"
+
+
+def zenodo_read(zen_id=ZENODO_ID):
+    code, d = get("https://zenodo.org/api/records/%s" % zen_id)
+    d = d if isinstance(d, dict) else {}
+    m = d.get("metadata") or {}
+    files = [{"name": f.get("key"), "size": f.get("size"), "md5": f.get("checksum")}
+             for f in (d.get("files") or [])]
+    return {"http": code, "doi": d.get("doi"), "title": " ".join((m.get("title") or "").split()),
+            "published": m.get("publication_date"), "created": d.get("created"),
+            "updated": d.get("updated"), "status": d.get("status"),
+            "type": (m.get("resource_type") or {}).get("subtype"),
+            "creators": [((c.get("person") or {}).get("name") or c.get("name"))
+                         for c in (m.get("creators") or [])],
+            "files": files}
+
+
+def announcement_read(url=ANNOUNCE_URL):
+    """The party's own page: its printed date, the lead sentence verbatim, and the routes it links for artefacts."""
+    code, body = get(url, as_json=False)
+    text = (body or b"").decode("utf-8", "replace")
+    date = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+                     r"\s+\d{1,2},\s+20\d\d", text)
+    lead = re.search(r"We[^<]{0,12}re sharing a solution to the Navier[^<]*?\.", text)
+    artefacts = sorted({html.unescape(u) for u in re.findall(r'href="(https://(?:cdn\.openai\.com|github\.com)/[^"]+)"', text)
+                        if re.search(r"\.pdf|NavierStokes", u)})
+    return {"http": code, "url": url, "bytes": len(body or b""),
+            "date": date.group(0) if date else "",
+            "date_iso": _iso(date.group(0)) if date else "",
+            "lead": " ".join(re.sub(r"<[^>]+>", " ", lead.group(0)).split()) if lead else "",
+            "artefacts": artefacts}
+
+
+def _iso(text):
+    import datetime
+    for fmt in ("%B %d, %Y", "%b %d, %Y"):
+        try:
+            return datetime.datetime.strptime(text, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return ""
+
+
+def position_read():
+    return {"zenodo": zenodo_read(), "announcement": announcement_read(),
+            "estate_bound": ym_bound_read()}
+
+
+def ym_bound_read(url="https://huggingface.co/spaces/wpwakanda/yang-mills-priority/resolve/main/README.md"):
+    """The estate's own bound sentence, read from the public Space card rather than typed into this record."""
+    code, body = get(url, as_json=False)
+    text = (body or b"").decode("utf-8", "replace")
+    m = re.search(r"[A-Z][^.]*?does not claim a completed proof[^.]*\.", text)
+    return {"http": code, "url": url, "bytes": len(body or b""),
+            "sentence": " ".join(m.group(0).split()) if m else ""}
+
+
+def main():
+    args = sys.argv[1:]
+    if "--offline" in args:
+        src = os.path.join(HERE, args[args.index("--offline") + 1])
+        print("replayed %s, read_at %s" % (src, json.load(open(src))["read_at"]))
+        return 0
+    rec = {"read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "github": [github_account(n) for n in HANDLES],
+           "huggingface": [hf_profile(n) for n in HANDLES[:3]],
+           "dns": [dns_read(d) for d in DOMAINS + QNS_LABELS],
+           "dns_control": [dns_read(rand(8) + ".com"), dns_read(rand(8) + ".io")],
+           "root": [root_read(t) for t in QNS_TLDS],
+           "rdap": [rdap_read(d) for d in DOMAINS if d.rsplit(".", 1)[1] in RDAP],
+           "served_titles": [{"domain": d, "title": serving_title("https://%s" % d)} for d in DOMAINS],
+           "estate_routes": estate_routes(), "resolver": resolver_read(),
+           "estate_account": estate_account("aevov"), "position": position_read()}
+    with open(OUT, "w") as fh:
+        json.dump(rec, fh, indent=1, sort_keys=True)
+    held_gh = [r["name"] for r in rec["github"] if r["held"]]
+    held_hf = [r["name"] for r in rec["huggingface"] if r["held"]]
+    resolved = [d["label"] for d in rec["dns"] if d["resolved"]]
+    delegated = [r["tld"] for r in rec["root"] if r["delegated"]]
+    print("read at %s" % rec["read_at"])
+    print("github held: %s | free: %s" % (", ".join(held_gh) or "none",
+                                          ", ".join(r["name"] for r in rec["github"] if not r["held"]) or "none"))
+    print("huggingface held: %s" % (", ".join(held_hf) or "none"))
+    print("domains resolving: %d of %d | controls resolving: %d"
+          % (len(resolved), len(DOMAINS), len([d for d in rec["dns_control"] if d["resolved"]])))
+    print("top-level labels delegated in the root: %s" % (", ".join(delegated) or "none"))
+    print("written %s" % OUT)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

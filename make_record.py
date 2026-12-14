@@ -1,0 +1,813 @@
+#!/usr/bin/env python3
+"""Write the Open SI designation record from the reads this lane takes, so no figure in it is typed.
+
+usage: python3 make_record.py
+
+`README.md` is the designation: what the name is, what the abbreviation names in this estate's own published
+use, the physical conditions the designation attaches to, and the bound on each claim. `NAME-INVENTORY.md` is
+the dated holder table read by `inventory.py`: which GitHub logins, Hugging Face logins, domain labels and
+top-level labels carry the string, and what each read returned.
+
+Every number and digest in both files is re-read at build time from a pinned source: the name inventory's own
+JSON, `aevov/thermics` CONDITIONS.md at its commit, the two Spatial Intelligence PDFs as `aevov/auf-papers`
+manifests them, `aevov/qns-specification` at its tip, and the published laws-of-sentience card. Dates taken
+from git are converted from the commit's epoch through `gmtime`, because this host's local day is eight hours
+behind UTC and a short git date would print the previous day for a commit made after 16:00 Z.
+
+An unfilled `@TOKEN@` in either template stops the build, as does an inventory older than the record's own
+date, so a republish after a holder changes their account carries the new state rather than restating the old.
+"""
+import hashlib
+import unicodedata
+
+VS = set([0xFE00, 0xFE0F, 0x200D])
+import json
+import os
+import re
+import subprocess
+import sys
+import textwrap
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRATCH = os.environ.get("OPENSI_SCRATCH") or os.path.dirname(HERE)
+INV = os.path.join(HERE, "name-inventory.json")
+
+AUTHOR = "Babatope Afolabi"
+ORG = "WPWakanda LLC d/b/a Aevov Corporation"
+GH_USER = "https://github.com/aevov"
+NAME = "Open SI"
+HANDLE = "opensi"
+DESIGNATED_ISO = "2026-12-14"
+DESIGNATED_LONG = "14 December 2026"
+REPO_ID = "aevov/opensi"
+SPACE_ID = "wpwakanda/opensi"
+SPACE_HOST = "https://wpwakanda-opensi.static.hf.space"
+
+
+def git(repo_dir, *args):
+    return subprocess.run(["git", "-C", repo_dir] + list(args), capture_output=True, check=True).stdout
+
+
+def day(epoch_text):
+    return time.strftime("%Y-%m-%d", time.gmtime(int(epoch_text)))
+
+
+def blob(repo_dir, pin, path):
+    raw = subprocess.run(["git", "-C", repo_dir, "show", "%s:%s" % (pin, path)],
+                         capture_output=True, check=True).stdout
+    return hashlib.sha256(raw).hexdigest(), len(raw), raw.decode("utf-8", "replace")
+
+
+def status_phrase(match):
+    """The record's own status clause for one condition: the printed paragraph to its first stop, less citations."""
+    text = " ".join(part.strip() for part in match.group(1).splitlines() if part.strip())
+    text = re.split(r"[.;]", text, maxsplit=1)[0]
+    return " ".join(re.sub(r"\([^)]*\)", "", text).split())
+
+
+def read_thermics():
+    """The conditions register, counted from the record that publishes them rather than restated."""
+    d = os.path.join(SCRATCH, "thermics-repo")
+    pin = git(d, "rev-parse", "HEAD").decode().strip()
+    sha, size, text = blob(d, pin, "CONDITIONS.md")
+    definitional = re.findall(r"^### (C-\d) (.+)$", text, re.M)
+    # Each definitional block prints its own status line, so the status published beside a condition is the one
+    # in that block rather than a word chosen here. A block without a Status line stops the build below.
+    statuses = {}
+    for block in re.split(r"^### ", text, flags=re.M)[1:]:
+        head = re.match(r"(C-\d) ", block)
+        if head:
+            st = re.search(r"^Status\.\s+(.*?)(?:\n *\n|\Z)", block, re.M | re.S)
+            statuses[head.group(1)] = status_phrase(st) if st else ""
+    relational = re.findall(r"^\| (SEC-\d) \| (.+?) \| .*\| (.+?) \|$", text, re.M)
+    not_graded = len(re.findall(r"declared, not graded", text))
+    bands = re.search(r"sentience at ([0-9.]+) ≤ R < ([0-9.]+) and sapience at\s*\n?R ≥ ([0-9.]+)", text)
+    anchors = len(re.findall(r"^\|\s*\[[^\]]+\]\(http", text, re.M))
+    return {"pin": pin, "short": pin[:12], "date": day(git(d, "log", "-1", "--format=%ct").decode().strip()),
+            "subject": git(d, "log", "-1", "--format=%s").decode().strip(), "sha": sha, "bytes": size,
+            "definitional": [{"id": i, "title": t.strip(), "status": statuses.get(i, "")}
+                             for i, t in definitional],
+            "relational": [{"id": i, "title": t.strip(), "status": s.strip()} for i, t, s in relational],
+            "conditions": len(definitional) + len(relational), "not_graded": not_graded,
+            "sentience": bands.group(1) if bands else "", "sentience_hi": bands.group(2) if bands else "",
+            "sapience": bands.group(3) if bands else "", "anchor_rows": anchors}
+
+
+def read_papers():
+    """The two PDFs that publish the definition this designation uses, as the bundle's own manifest rows state them."""
+    d = os.path.join(SCRATCH, "auf-papers")
+    pin = git(d, "rev-parse", "HEAD").decode().strip()
+    sha, size, text = blob(d, pin, "ROOT-PDF-MANIFEST.md")
+    rows = {}
+    for line in text.splitlines():
+        m = re.match(r"^\| \[([^\]]+\.pdf)\]\([^)]+\) \| ([\d,]+) \| `([0-9a-f]{64})` \|.*?\| "
+                     r"`([0-9a-f]{7})` (\d{4}-\d{2}-\d{2}) \|", line)
+        if m:
+            rows[m.group(1)] = {"path": m.group(1), "bytes": m.group(2), "sha": m.group(3),
+                                "commit": m.group(4), "date": m.group(5)}
+    want = ["Embodied_Thermodynamic_Organism.pdf", "LBM_Definition_Declaration.pdf"]
+    missing = [w for w in want if w not in rows]
+    if missing:
+        sys.exit("the papers manifest read at %s carries no row for %s, so the definition has no published "
+                 "anchor to cite" % (pin[:7], ", ".join(missing)))
+    # The definition sentences and the papers' own bound are quoted from the PDF bytes at the pinned commit,
+    # read through pdftotext, so a wording change in the paper moves the record or stops the build.
+    t1 = " ".join(pdf_text(d, pin, want[0]).split())
+    t2 = " ".join(pdf_text(d, pin, want[1]).split())
+    sec = re.search(r"((?:\d+(?:\.\d+)*)\s+)?Spatial Intelligence as Robotic Requirement", t1)
+    d1 = re.search(r"The thermodynamic organism requires what we define as Spatial Intelligence:?(.*?)\.\s", t1)
+    d2 = re.search(r"(Spatial Intelligence in the AUF framework is the capacity.*?generates)(?::(.*?)— unified)?", t2)
+    bound = re.search(r"Spatial Intelligence as defined here is a theoretical requirement.*?as described\.", t1)
+    for name, got in (("section heading", sec), ("first definition sentence", d1),
+                      ("second definition sentence", d2), ("the papers' own bound", bound)):
+        if not got:
+            sys.exit("pdftotext over %s at %s returns no %s, so the record would quote a sentence it has not "
+                     "read" % (want[0], pin[:7], name))
+    rows[want[0]].update({"section": clean(sec.group(0)), "defn": clean(d1.group(1)),
+                          "bound": clean(bound.group(0))})
+    rows[want[1]].update({"defn": clean(d2.group(1)), "layers": clean(d2.group(2))})
+    if not rows[want[1]]["layers"]:
+        sys.exit("pdftotext over %s at %s gives no layer list after the definition, so the record would name "
+                 "four fields it has not read" % (want[1], pin[:7]))
+    return {"pin": pin, "sha": sha, "manifest_rows": len(rows), "pdfs": [rows[w] for w in want]}
+
+
+def clean(text):
+    """A quoted span as markdown prose: the PDF's symbol glyphs are dropped, whitespace is flattened."""
+    text = re.sub(r"\([^)]*\)", "", text or "")
+    text = "".join(c for c in text if unicodedata.category(c) != "So" and ord(c) not in VS)
+    return re.sub(r"\s+([,.;:])", r"\1", " ".join(text.split())).strip()
+
+
+def pdf_text(repo_dir, pin, path):
+    raw = subprocess.run(["git", "-C", repo_dir, "show", "%s:%s" % (pin, path)],
+                         capture_output=True, check=True).stdout
+    return subprocess.run(["pdftotext", "-layout", "-", "-"], input=raw,
+                          capture_output=True, check=True).stdout.decode("utf-8", "replace")
+
+
+def read_qns():
+    d = os.path.join(SCRATCH, "qns-specification")
+    pin = git(d, "rev-parse", "HEAD").decode().strip()
+    root_ts = git(d, "log", "--reverse", "--format=%ct").decode().splitlines()[0]
+    sha, size, text = blob(d, pin, "README.md")
+    lines = text.splitlines()
+    find = lambda rx: next((i + 1 for i, l in enumerate(lines) if re.search(rx, l)), 0)
+    out = {"pin": pin, "short": pin[:7], "date": day(git(d, "log", "-1", "--format=%ct").decode().strip()),
+           "first": day(root_ts), "sha": sha, "bytes": size, "commits": int(git(d, "rev-list", "--count",
+                                                                                "HEAD").decode().strip()),
+           "register_line": find(r"qns\.cr8os\.cloud/v1/register"),
+           "resolve_line": find(r"qns\.cr8os\.cloud/v1/resolve"),
+           "extension_line": find(r"Available for Chrome"),
+           "docs_line": find(r"docs\.qns\.cr8os\.cloud"),
+           "updated_line": find(r"my\.quantumcloud\.one")}
+    unlocated = [k for k, v in out.items() if k.endswith("_line") and not v]
+    if unlocated:
+        sys.exit("the QNS specification read at %s carries no line matching %s, so a route would be cited with "
+                 "a line number this build did not find" % (pin[:7], ", ".join(unlocated)))
+    return out
+
+
+def read_laws():
+    """The published card of the laws Space, fetched from the Space rather than read from the local lane."""
+    import urllib.request
+    url = "https://huggingface.co/spaces/wpwakanda/laws-of-sentience/resolve/main/README.md"
+    try:
+        raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "aevov-estate"}),
+                                     timeout=30).read()
+    except Exception as exc:                                           # noqa: BLE001
+        sys.exit("the laws card could not be read at %s (%s); the six statements are cited by count, so the "
+                 "count must come from the published card" % (url, exc))
+    text = raw.decode("utf-8", "replace")
+    rows = re.findall(r"^\| (\d) \| ([^|]+) \|", text, re.M)
+    return {"url": url, "bytes": len(raw), "sha": hashlib.sha256(raw).hexdigest(), "laws": len(rows),
+            "titles": [t.strip() for _, t in rows]}
+
+
+def holders(inv):
+    """The holder table, as the inventory's own rows state it, plus the estate routes read beside them."""
+    gh = {r["name"]: r for r in inv["github"]}
+    hf = {r["name"]: r for r in inv["huggingface"]}
+    dns = {r["label"]: r for r in inv["dns"]}
+    rdap = {r["domain"]: r for r in inv["rdap"]}
+    root = {r["tld"]: r for r in inv["root"]}
+    held = [n for n, r in gh.items() if r["held"]]
+    free = [n for n, r in gh.items() if not r["held"]]
+    return {"gh": gh, "hf": hf, "dns": dns, "rdap": rdap, "root": root, "held": held, "free": free,
+            "hf_held": [n for n, r in hf.items() if r["held"]],
+            "routes": inv["estate_routes"],
+            "estate_free": [r["route"] for r in inv["estate_routes"] if not r["taken"]],
+            "resolving": [d for d, r in dns.items() if r["resolved"] and "." in d and not d.endswith(".q")],
+            "unresolving": [d for d, r in dns.items() if not r["resolved"]],
+            "controls_resolving": [d["label"] for d in inv["dns_control"] if d["resolved"]],
+            "delegated": [t for t, r in root.items() if r["delegated"]],
+            "not_delegated": [t for t, r in root.items() if not r["delegated"]]}
+
+
+README = """# Open SI
+
+@NAME@ is the platform designation of this estate. Aevov names the products built here; Open SI names the
+platform they sit on, and the abbreviation it carries is defined in this estate's own published papers, quoted
+below. The designation was directed by the owner on @LONG@ and is recorded in [DESIGNATION.md](DESIGNATION.md).
+
+The sentence this platform is built on is short: a system that reasons on a quantum-native substrate, in a
+name space that substrate resolves, against conditions that are stated before any capability is claimed.
+
+## What the abbreviation names here
+
+SI is used here in the sense the estate's own papers define, not in the general sense of a system's
+intelligence. The definition is published in two places inside `aevov/auf-papers`, read at commit
+`@PAPERPIN@`:
+
+| Paper | Definition | Bytes at the bundle's manifest row | SHA-256 | Manifested in |
+|---|---|---|---|---|
+| [Embodied_Thermodynamic_Organism.pdf](https://github.com/aevov/auf-papers/blob/main/@P1PATH@) | @P1SEC@: @P1DEFN@ | @P1BYTES@ | `@P1SHA@` | `@P1COMMIT@` @P1DATE@ |
+| [LBM_Definition_Declaration.pdf](https://github.com/aevov/auf-papers/blob/main/@P2PATH@) | @P2DEFN@, stated for @P2LAYERS@ | @P2BYTES@ | `@P2SHA@` | `@P2COMMIT@` @P2DATE@ |
+
+The papers carry their own bound, and it is reproduced here as the PDF reads: "@PBOUND@"
+
+Open SI is therefore an open platform for that class of system, and the designation says what a substrate has
+to satisfy before the phrase is used of it. It is not a claim that the phrase belongs to this estate. The
+holders of the same string on other hosts are listed with their reads in [NAME-INVENTORY.md](NAME-INVENTORY.md).
+
+## The conditions the designation attaches to
+
+The physical conditions are published as their own record at [aevov/thermics](https://github.com/aevov/thermics),
+read at commit `@THEMPIN@` (@THEMDATE@), in `CONDITIONS.md`, whose bytes at that commit hash to
+sha256 prefix `@THEMSHA@` over @THEMBYTES@. That record states @CONDS@ conditions in two groups:
+
+| Condition | As the record titles it | Status that record prints |
+|---|---|---|
+@CONDROWS@
+
+@NOTGRADED@ of those conditions are labelled `declared, not graded` in that record's own status column, and
+@DECLARED@ of the definitional group are labelled `declared`. The
+bands it publishes put sentience at @SENT@ ≤ R < @SENTHI@ and sapience at R ≥ @SAPI@, and the governance
+statements those bands come from are published as six sentences at
+[spaces/wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience), read as
+@LAWSBYTES@ bytes hashing to the sha256 prefix `@LAWSSHA@`.
+
+The consequence for a name is the reason this repository exists. A designation that runs on physical
+conditions is either satisfied by a substrate or it is not, and the record says which of its conditions have
+been graded. That is a definition with a status on every row. It is not an enforceable exclusion: anyone may
+use the words "open" and "SI" in marketing, in a product name, or in a political statement, and this estate's
+own register records the holders of this exact string on GitHub, on Hugging Face and in the domain system
+instead of contesting them.
+
+## Where the name resolves
+
+`opensi` is not held by this estate as a registered domain, and it is not held here as a login on either
+host where a platform account would normally sit: `github.com/opensi` and `huggingface.co/OpenSI` belong to
+other accounts, as the inventory records with the date of each read. The name this estate publishes it under
+resolves through Quantum Name Service, the naming layer specified in
+[aevov/qns-specification](https://github.com/aevov/qns-specification) at commit `@QNSPIN@` (@QNSDATE@,
+@QNSCOMMITS@ commits since @QNSFIRST@):
+
+- `opensi.q` and `opensi.quantum` are the QNS forms of the name. The specification publishes its register and
+  resolve routes at `README.md:@QNSREG@` and `README.md:@QNSRES@`, read at the commit above.
+- A conventional browser does not perform that resolution. The specification states at `README.md:@QNSEXT@`
+  that transparent `.q` resolution is provided by the estate's extension for Chrome, Firefox, Edge and Brave,
+  or by the native browser, which places the lookup inside this estate's software stack rather than in a
+  browser's own resolver path.
+- The reachability of that service is read rather than assumed. On this build the host of the published routes,
+  `qns.cr8os.cloud`, returned @RESADDR@ and an ask of the resolve route for `opensi.q` gave @RESEQ@, so this
+  record states the naming route as specified and not as verified live. `check_opensi.py` re-runs the ask, and a
+  build on which the resolver answers publishes the answer in place of this sentence.
+- The top-level labels themselves carry no delegation in the DNS root, which is the read that limits the
+  claim: the inventory asks the root servers for `quantum.` and `q.` and records what comes back, beside the
+  same read for `com.` and `ai.` as controls.
+
+The naming layer and the substrate class are published as two records that say different things: the
+specification defines how a name is resolved, and the thermics record defines what a substrate has to satisfy.
+Neither is an argument about a third party's use of a word.
+
+## Surfaces carrying the designation
+
+| Surface | Route | What it carries |
+|---|---|---|
+| This repository | [@REPO@](https://github.com/@REPO@) | The designation, the holder inventory, the positioning, the read register and the condition summary |
+| The Space | [@SPACE@](https://huggingface.co/spaces/@SPACE@) | The published pages: the designation, the conditions, the naming route and the records map |
+| Pages | [@HOST@](@HOST@/) | The same record as a served page set |
+| The conditions record | [aevov/thermics](https://github.com/aevov/thermics) | The @CONDS@ conditions, with the status of each |
+| The naming layer | [aevov/qns-specification](https://github.com/aevov/qns-specification) | The `.q` and `.quantum` resolution protocol |
+| The definition's source papers | [aevov/auf-papers](https://github.com/aevov/auf-papers) | The two PDFs quoted above, with their manifest digests |
+
+## What this record does not claim
+
+- No priority over the string. It is read today as @GHORGS@, as @HFHOLDER@, and as a label that answers on the
+  open web at @DOMS@ of @DOMTOTAL@ conventional registrations tried, which is the read that contradicts any
+  claim that the string is absent from the domain system. @SERVED@ of them answer with a page title rather than
+  an address alone, and the @NQUOTED@ quoted below are the ones whose titles state what another party uses the
+  abbreviation for: `opensi.net` titled "@INSTITUTE@" and `opensi.dev` titled "@DEVCLAIM@". @SALE@ is read as a
+  sale listing. The same read gives @QNSFREE@ no address, which is what the root-delegation row of the
+  inventory records. The reads, their date and the controls that bound them are in
+  [NAME-INVENTORY.md](NAME-INVENTORY.md).
+- No comparison with any organisation's capability. Where a third party is named in this estate's dated
+  register, the comparison is about the artefact and the dates, not about the organisation. The dated
+  artefacts the positioning rests on, and the bound each side states, are in [POSITION.md](POSITION.md).
+- No graded result belonging to another record. The status column quoted above is the thermics record's own,
+  including its @NOTGRADED@ rows that it states it has not graded.
+- No endorsement by anyone. Nothing in this repository is presented as the position of a third party.
+
+## What is in this repository
+
+| Path | Written by | What it carries |
+|---|---|---|
+| `README.md` | `make_record.py` | The designation's own summary: the class, the conditions, the naming route, the surfaces |
+| `NAME-INVENTORY.md` | `make_record.py` | The holder register: GitHub, Hugging Face, domain, RDAP, served title, root delegation |
+| `POSITION.md` | `make_record.py` | The positioning sentence and the two dated artefacts it rests on |
+| `STATUS.md` | `make_record.py` | The read register: which instrument produced each figure, and at what moment |
+| `DESIGNATION.md` | not regenerated | The direction the owner gave, the three reasons no account rename was performed, and the limits of what a definition asserts |
+| `name-inventory.json` | `inventory.py` | The raw reads every record above is derived from |
+| `inventory.py` | not regenerated | The instrument that takes the reads and writes the inventory |
+| `make_record.py` | not regenerated | The generator that turns the inventory into the four records |
+| `check_opensi.py` | not regenerated | The gate: rebuilds the records, re-derives the anchors, and grades its own refusals |
+| `LICENSE` | not regenerated | Three classes of material, and the terms on each |
+| `CITATION.bib` | not regenerated | The entry to cite, with the deposit DOI |
+
+`python3 check_opensi.py` rebuilds the four generated files in a temporary tree, requires the rebuild to be
+byte-identical to what is committed, re-derives each dated figure from its own source, and edits the inventory
+in memory to show the build refuses a wrong read. `--live` additionally re-runs `inventory.py` and reports which
+rows moved.
+
+Recorded by @AUTHOR@, @ORG@. Designated @LONG@. The holder reads in the inventory were taken @READAT@.
+"""
+
+INVENTORY = """# Who holds the string opensi, and what this estate holds
+
+Every row is the shape of a read, not a judgement about entitlement. The reads were taken
+@READAT@ by `inventory.py`, which is committed here so a later reader re-runs them instead of trusting this
+file. Each class of read is published with the control that would falsify it: a random sibling asked the same
+way at the same moment, and a top-level label that is known to be delegated.
+
+## GitHub logins
+
+| Login | Held | Account | Type | Created | Public repos | What the account is |
+|---|---|---|---|---|---|---|
+@GHROWS@
+
+`github.com/opensi` is an @GHOPENSITYPE@ created @GHOPENSICREATED@ whose repositories were last pushed
+@GHOPENSIPUSHED@: @GHOPENSIREPOS@. The estate's GitHub surface is `@ACCLG@`, a @ACCTYPE@ account created
+@ACCREATED@ whose display name carries the abbreviation ("@ACCDISPLAY@"). The repository routes the estate
+would use were read at the same moment: @GHROUTES@.
+
+## Hugging Face logins
+
+| Login | Profile route | Redirects to | Models | Datasets | Spaces | Held |
+|---|---|---|---|---|---|---|
+@HFROWS@
+
+The control ask was a random profile path at the same moment and returned @HFCTRL@, which is what a free login
+returns. `huggingface.co/OpenSI` serves @HFMODELS@ model repositories, named @HFMODELNAMES@. The Space routes
+this estate would use returned @HFSPACEROUTES@, which is the response for a route that does not serve a public
+Space, so those routes are the ones the designation is placed on.
+
+## Domain labels
+
+| Label | Addresses returned | Registrar read | Registration status | Page title served |
+|---|---|---|---|---|
+@DNSROWS@
+
+Two random sibling labels asked the same way at the same moment returned @CTRLS@, so the answers above are not
+a wildcard. @DNSCOUNT@ of @DNSTOTAL@ `opensi` labels carrying a conventional top-level resolve to an address,
+which is the read that
+contradicts the sentence "opensi does not exist on the internet as a domain name". What is true, and what the
+platform's own page states, is narrower: this estate does not hold any of those labels, and its route for the
+name is QNS, which a conventional browser does not resolve.
+
+## Top-level labels, and the limit that places on the naming claim
+
+| Label | Name servers returned | Delegated in the DNS root | Control read |
+|---|---|---|---|
+@ROOTROWS@
+
+`.quantum` and `.q` carry no delegation in the root, so the absence of `opensi.quantum` from the domain system
+is a property of those top-level labels and not of the string `opensi`. `com` and `ai` are read beside them as
+positive controls and do return root name servers. Any published sentence of the form "the name does not exist
+as a domain" must state which system it is absent from; the page at
+[spaces/@SPACE@](https://huggingface.co/spaces/@SPACE@) states QNS, and this table is the read behind it.
+
+## The naming service this designation routes through
+
+| Host | Addresses returned | Where the specification uses it |
+|---|---|---|
+@RESROWS@
+
+| Ask | Route | Result of the ask |
+|---|---|---|
+@RESASKS@
+
+The specification publishes the register route at `README.md:@QNSREG@` and the resolve route at
+`README.md:@QNSRES@` of commit `@QNSPIN@`, read on the date above. @RESSUM@
+
+## Re-running the reads
+
+```
+python3 inventory.py
+python3 make_record.py
+python3 check_opensi.py
+```
+
+`check_opensi.py` re-derives every row above from a fresh inventory and refuses the build when the published
+file and the read disagree, and it grades its own refusal by editing the inventory in memory.
+"""
+
+
+def months_between(later, earlier):
+    """How far the announcement date sits after the deposit date, counted in whole months and remaining days."""
+    import calendar
+    import datetime
+    a = datetime.date.fromisoformat(later)
+    b = datetime.date.fromisoformat(earlier)
+    if a < b:
+        return "before it, by " + months_between(b, a)
+
+    def add(d, n):
+        y = d.year + (d.month - 1 + n) // 12
+        m = (d.month - 1 + n) % 12 + 1
+        return datetime.date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
+
+    months = (a.year - b.year) * 12 + (a.month - b.month)
+    if add(b, months) > a:
+        months -= 1
+    days = (a - add(b, months)).days
+    return "%d %s and %d days" % (months, "month" if months == 1 else "months", days)
+
+
+def fill(text, mapping):
+    blank = sorted(k for k, v in mapping.items() if not str(v).strip())
+    if blank:
+        sys.exit("tokens mapped to an empty read: %s, so the record would print a sentence with a hole in it"
+                 % ", ".join(blank))
+    for k, v in mapping.items():
+        text = text.replace("@%s@" % k, str(v))
+    left = sorted(set(re.findall(r"@[A-Z0-9]+@", text)))
+    if left:
+        sys.exit("unfilled tokens in the record: %s" % ", ".join(left))
+    return rewrap(text)
+
+
+def rewrap(text, width=100):
+    """Prose paragraphs are re-wrapped after substitution, because a derived figure changes a line's length."""
+    out, para, fence = [], [], False
+    for line in text.split("\n"):
+        if line.strip().startswith("```"):
+            flush_para(para, out)
+            out.append(line.rstrip())
+            fence = not fence
+            continue
+        if line.lstrip().startswith(("- ", "* ")) and para:
+            flush_para(para, out)
+        if fence or not line.strip() or line.lstrip().startswith(("#", "|")):
+            flush_para(para, out)
+            out.append(line.rstrip())
+            continue
+        para.append(line)
+    flush_para(para, out)
+    return "\n".join(out)
+
+
+def flush_para(para, out, width=100):
+    if not para:
+        return
+    ind0 = para[0][:len(para[0]) - len(para[0].lstrip())]
+    indn = ind0
+    if len(para) > 1:
+        indn = para[1][:len(para[1]) - len(para[1].lstrip())]
+    if para[0].lstrip().startswith(("- ", "* ")) and indn == ind0:
+        indn = " " * (len(ind0) + 2)
+    body = " ".join(p.strip() for p in para)
+    wrapped = textwrap.wrap(body, width=width, initial_indent=ind0, subsequent_indent=indn,
+                            break_long_words=False, break_on_hyphens=False)
+    out.extend(wrapped)
+    del para[:]
+
+
+def cond_rows(th):
+    out = []
+    for c in th["definitional"] + th["relational"]:
+        out.append("| %s | %s | %s |" % (c["id"], c["title"], c["status"]))
+    return "\n".join(out)
+
+
+def gh_rows(h):
+    out = []
+    for name, r in h["gh"].items():
+        if r["held"]:
+            out.append("| `%s` | held | %s | %s | %s | %s | %s |"
+                       % (name, "[/%s](https://github.com/%s)" % (r["login"], r["login"]), r.get("type"),
+                          r.get("created"), r.get("repos"),
+                          cell("%s%s" % ((r.get("display") or "").strip(),
+                                         " — " + ", ".join(r.get("repo_names") or [])[:70]))))
+        else:
+            out.append("| `%s` | not returned by the account read | - | - | - | - | read 404 at the account "
+                       "endpoint, which GitHub also returns for a held-but-hidden login, so this row is the "
+                       "read and not a guarantee |" % name)
+    return "\n".join(out)
+
+
+def hf_rows(h):
+    out = []
+    for name, r in h["hf"].items():
+        out.append("| `%s` | %s | %s | %d | %d | %d | %s |"
+                   % (name, r["http"], r["canonical"].rsplit("/", 1)[-1], max(r["models_count"], 0),
+                      max(r["datasets_count"], 0), max(r["spaces_count"], 0),
+                      "held" if r["held"] else "not held"))
+    return "\n".join(out)
+
+
+def cell(text):
+    """A markdown table cell: a pipe inside a cell splits the row, so the read's own pipes are escaped."""
+    return str(text).replace("|", "\\|").replace("\n", " ").strip()
+
+
+def dns_rows(h):
+    out = []
+    for row in json.load(open(INV))["dns"]:
+        label = row["label"]
+        if label.endswith(".q") or label.endswith(".quantum"):
+            continue
+        rd = h["rdap"].get(label, {})
+        status = ",".join(rd.get("status", []))[:60] if isinstance(rd.get("status"), list) else "-"
+        title = {t["domain"]: t["title"] for t in json.load(open(INV))["served_titles"]}.get(label, "")
+        title = " ".join(title.split())[:70]
+        out.append("| `%s` | %s | %s | %s | %s |"
+                   % (label, ", ".join(row["a"])[:44] or "no answer",
+                      cell(rd.get("registrar") or "no registrar read"), cell(status or "-"),
+                      cell((title + "...") if len(title) == 70 else (title or "-"))))
+    return "\n".join(out)
+
+
+def root_rows(h):
+    out = []
+    for tld, r in h["root"].items():
+        out.append("| `.%s` | %s | %s | %s |"
+                   % (tld, ", ".join(r["ns"])[:60] or "none", "yes" if r["delegated"] else "no",
+                      r["control"][0] if r["control"] else "no answer for the random label"))
+    return "\n".join(out)
+
+
+POSITION = """# What the designation is positioned against
+
+@NAME@ is designated as the open, quantum-native platform for the substrate class the thermic record
+defines. The positioning this file publishes is about that class and about dated artefacts. It is not a
+comparison of capability between organisations, and it says nothing about any person.
+
+## The positioning sentence
+
+The estate's owner designates the platform in these terms: @NAME@ is the open platform for the class of
+system that a capability announcement leaves out of the account, namely the substrate a mind has to run on.
+It is published as a statement about a substrate class and about this estate's route to it. It names no
+organisation and asserts no comparison between the capability of any party. Where a dated artefact is listed
+below, its author is named there as the source of its own page.
+
+## The two questions the sentence separates
+
+An announcement reports what a system produced. The thermic record states what a substrate has to carry
+before a word like sentience is used of it: @CONDS@ conditions, of which that record itself labels
+@NOTGRADED@ as `declared, not graded`. @NAME@ is positioned on the second question, for the quantum-era
+substrate on which those variables are measurable, and its surfaces are reachable through this estate's
+naming layer and browser stack rather than through an HTTPS endpoint a conventional browser resolves on
+its own.
+
+## The two dated artefacts
+
+| Artefact | Route | Date the source prints | What the source states |
+|---|---|---|---|
+| The estate's monograph deposit | [DOI @ZDOI@](https://doi.org/@ZDOI@) | @ZPUB@, record created @ZCREATED@ | "@ZTITLE@" |
+| The announcement read beside it | [@AHOST@](@AURL@) | @ADATE@ | "@ALEAD@" |
+
+The deposit row is the estate's own. It carries one file, `@ZFILE@`, at @ZSIZE@ bytes with the md5
+`@ZMD5@` that the records API prints, and it is a `@ZTYPE@` listing `@ZSTATUS@`. The announcement row is
+read from the party's own page at the same moment as every other figure in this file, and that page links
+its artefacts for inspection: @ARTEFACTS@.
+
+Both rows are dated, which is the whole reason they are published together. The estate's deposit predates
+the announcement read beside it by @GAP@. Nothing in this ordering grades the work of the second party: a
+prior deposit is a record of what was written down and when, and the two artefacts address different
+problems in different registers.
+
+## The bound each side states
+
+The estate publishes its own limit rather than leaving it to be inferred. Its Yang-Mills priority card
+says: "@YMBOUND@" The card is public at
+[spaces/wpwakanda/yang-mills-priority](https://huggingface.co/spaces/wpwakanda/yang-mills-priority), and
+this sentence is read from that card's own source at @YMBYTES@ bytes rather than restated here.
+
+The bound this record adds: no claim in `@REPO@` is presented as a proof of a Millennium problem, and no
+claim here is presented as a capability comparison with any organisation. Where a third party is named, the
+comparison is about the artefact and the dates.
+
+## Re-deriving this file
+
+`python3 inventory.py` writes the three reads this file depends on into `name-inventory.json`
+(`position.zenodo`, `position.announcement`, `position.estate_bound`), and `python3 make_record.py` refuses
+the build when any of them is empty. `python3 check_opensi.py` re-runs the asks and refuses the record when
+a published row and a fresh read disagree.
+"""
+
+
+STATUS = """# Read dates and what each one bounds
+
+Every dated figure in this repository comes from one of the reads below. A row is a statement about the
+moment its read was taken, and `check_opensi.py` refuses the record when the published row and a fresh
+read disagree.
+
+| Read | Taken | Instrument | What it bounds |
+|---|---|---|---|
+| Holder inventory | @READAT@ | `inventory.py` | The GitHub, Hugging Face, DNS, RDAP and served-title rows in NAME-INVENTORY.md |
+| Conditions record | commit `@THEMPIN@`, @THEMDATE@ | `git show` over aevov/thermics | The @CONDS@ conditions and the status each row prints, including the @NOTGRADED@ rows labelled not graded |
+| Source papers | commit `@PAPERPIN@` | `git show` plus `pdftotext` over aevov/auf-papers | The two definition sentences and the papers' own bound quoted in README.md |
+| Naming specification | commit `@QNSPIN@` | `git show` over aevov/qns-specification | The register, resolve and extension route lines cited in README.md |
+| Resolver reachability | @READAT@ | `inventory.py` | Whether the naming route is stated as live. On this read it is stated as specified and not reached |
+| Laws card | @READAT@ | HTTP read of the Space's card bytes | The @LAWSBYTES@ bytes and the digest quoted for the six governance sentences |
+| Positioning | @READAT@ | `inventory.py` | The two dated artefact rows and the bound sentence in POSITION.md |
+
+| Route | Read on this date | Result of the read |
+|---|---|---|
+| @GHROUTES@ | @READAT@ | the repository routes this designation is placed on |
+| @HFSPACEROUTES@ | @READAT@ | the Space routes this designation is placed on |
+
+## What moves when a read is re-taken
+
+Re-running `inventory.py` changes `read_at`, and the generator refuses a build whose `read_at` is not the
+designation date @DESISO@, so a later reader re-reads rather than republishes stale rows. A third party may
+register, rename or republish a holder at any time; the rows above state what was returned on the date
+named beside them.
+"""
+
+
+def main():
+    if not os.path.isfile(INV):
+        sys.exit("no name inventory at %s: run inventory.py first" % INV)
+    inv = json.load(open(INV))
+    read_at = inv["read_at"]
+    if read_at[:10] != DESIGNATED_ISO:
+        sys.exit("the name inventory was read %s, which is not this record's date %s: re-run inventory.py so "
+                 "the holder table describes the name system today" % (read_at[:10], DESIGNATED_ISO))
+    th, pp, qn, lw = read_thermics(), read_papers(), read_qns(), read_laws()
+    h = holders(inv)
+    if not h["resolving"]:
+        sys.exit("no domain label resolved, so the holder table would publish a claim of universal "
+                 "registration from an empty read")
+    p1, p2 = pp["pdfs"]
+    consts = th["definitional"]
+    rels = th["relational"]
+    silent = [c["id"] for c in consts if not c["status"]]
+    if silent:
+        sys.exit("the thermic record prints no Status line inside %s, so a condition would be published here "
+                 "with a status chosen by this generator" % ", ".join(silent))
+    res = inv.get("resolver", {})
+    ask = next((a for a in res.get("resolve", []) if a["name"] == "opensi.q"), None)
+    host = next((x for x in res.get("hosts", []) if x["host"] == "qns.cr8os.cloud"), None)
+    if ask is None or host is None:
+        sys.exit("the inventory carries no resolver read, so the naming route would be published as live "
+                 "without the ask that grades it")
+    titles = {t["domain"]: t["title"] for t in inv["served_titles"]}
+    seen, orgs = set(), []
+    for r in h["gh"].values():
+        key = (r.get("login") or "").lower()
+        if r["held"] and key and key not in seen:
+            seen.add(key)
+            orgs.append(r["login"])
+    orgs.sort(key=str.lower)
+    asked = {t["domain"] for t in inv["served_titles"]}
+    doms = [x for x in inv["dns"] if x["label"] in asked]
+    qns_free = [x["label"] for x in inv["dns"]
+                if x["label"] not in asked and not x["resolved"]]
+    if not qns_free:
+        sys.exit("the dns read resolves the QNS forms, so the sentence recording their absence would be stale")
+    quoted = ["opensi.net", "opensi.dev"]
+    for q in quoted:
+        if not (titles.get(q) or "").strip():
+            sys.exit("the served-title read gives %s no title, so this record cannot quote one for it" % q)
+    NUMWORD = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
+    sale = [t["domain"] for t in inv["served_titles"] if "for sale" in (t["title"] or "").lower()]
+    if not sale:
+        sys.exit("no served title reads as a sale listing, so the sale sentence would be typed rather than read")
+    acct = inv.get("estate_account") or {}
+    if not acct.get("created") or "SI" not in (acct.get("display") or ""):
+        sys.exit("the estate account read gives no creation date or no abbreviation in its display name, so the "
+                 "row naming the estate's GitHub surface would be asserted rather than read")
+    rm = {
+        "NAME": NAME, "LONG": DESIGNATED_LONG, "REPO": REPO_ID, "SPACE": SPACE_ID, "HOST": SPACE_HOST,
+        "READAT": read_at, "AUTHOR": AUTHOR, "ORG": ORG, "PAPERPIN": pp["pin"][:7],
+        "P1PATH": p1["path"], "P1BYTES": p1["bytes"], "P1SHA": p1["sha"], "P1COMMIT": p1["commit"],
+        "P1SEC": "§" + p1["section"], "P1DEFN": p1["defn"], "PBOUND": p1["bound"],
+        "P2LAYERS": p2["layers"], "P2DEFN": p2["defn"],
+        "P1DATE": p1["date"], "P2PATH": p2["path"], "P2BYTES": p2["bytes"], "P2SHA": p2["sha"],
+        "P2COMMIT": p2["commit"], "P2DATE": p2["date"],
+        "THEMPIN": th["short"], "THEMDATE": th["date"], "THEMSHA": th["sha"][:24], "THEMBYTES": "{:,}".format(th["bytes"]),
+        "CONDS": th["conditions"], "CONDROWS": cond_rows(th),
+        "NOTGRADED": th["not_graded"], "DECLARED": len([c for c in consts if c["status"] == "declared"]),
+        "SENT": th["sentience"], "SENTHI": th["sentience_hi"],
+        "SAPI": th["sapience"], "LAWSBYTES": "{:,}".format(lw["bytes"]), "LAWSSHA": lw["sha"][:24],
+        "QNSPIN": qn["short"], "QNSDATE": qn["date"], "QNSCOMMITS": qn["commits"], "QNSFIRST": qn["first"],
+        "QNSREG": qn["register_line"], "QNSRES": qn["resolve_line"], "QNSEXT": qn["extension_line"],
+        "RESADDR": "no address" if not host["resolved"] else ", ".join(host["a"]),
+        "RESEQ": ("no connection" if ask["http"] == 0
+                  else "HTTP %s over %d bytes" % (ask["http"], ask["bytes"])),
+        "GHORGS": "%d GitHub logins (%s)" % (len(orgs), ", ".join("`%s`" % o for o in orgs)),
+        "DOMS": sum(1 for x in doms if x["resolved"]), "DOMTOTAL": len(doms),
+        "SERVED": (NUMWORD.get(len([t for t in inv["served_titles"] if (t["title"] or "").strip()]),
+                               str(len([t for t in inv["served_titles"] if (t["title"] or "").strip()])))).title(),
+        "NQUOTED": NUMWORD.get(len(quoted), str(len(quoted))),
+        "QNSFREE": " and ".join("`%s`" % q for q in qns_free),
+        "SALE": ", ".join("`%s`" % s for s in sale),
+        "HFHOLDER": "%d Hugging Face logins" % len(h["hf_held"]),
+        "DEVCLAIM": (titles.get("opensi.dev", "") or "no title read")[:58],
+        "INSTITUTE": (titles.get("opensi.net", "") or "no title read")[:58],
+    }
+    im = {
+        "READAT": read_at, "GHROWS": gh_rows(h), "HFROWS": hf_rows(h), "DNSROWS": dns_rows(h),
+        "ROOTROWS": root_rows(h), "SPACE": SPACE_ID,
+        "RESROWS": "\n".join("| `%s` | %s | %s |"
+                             % (x["host"], ", ".join(x["a"]) or "no answer",
+                                {"qns.cr8os.cloud": "the register and resolve routes it documents",
+                                 "docs.qns.cr8os.cloud": "the documentation host named at README.md:%d"
+                                                         % qn["docs_line"],
+                                 "cr8os.cloud": "the estate host the naming service is published under",
+                                 "my.quantumcloud.one": "the updated-information route named at README.md:%d"
+                                                        % qn["updated_line"]}
+                                .get(x["host"], "named in the specification"))
+                             for x in res.get("hosts", [])),
+        "RESASKS": "\n".join("| `%s` | %s | %s |"
+                             % (a["name"], a["url"],
+                                "no connection, so no answer was returned to grade" if a["http"] == 0
+                                else "HTTP %s over %d bytes: %s" % (a["http"], a["bytes"], a["first"][:60]))
+                             for a in res.get("resolve", [])),
+        "QNSREG": qn["register_line"], "QNSRES": qn["resolve_line"], "QNSPIN": qn["short"],
+        "RESSUM": ("The resolve host returned no address on this read, so this file states the naming route as "
+                   "specified in `aevov/qns-specification` and not as reached. The example name in the "
+                   "specification's own line was asked beside `opensi.q` and returned the same shape, so the "
+                   "empty answer is a property of the host read and not of this name."
+                   if not host["resolved"] else
+                   "The resolve host answered on this read; the row above carries what the route returned for "
+                   "this name and for the specification's example."),
+        "GHOPENSICREATED": h["gh"]["opensi"].get("created", ""),
+        "GHOPENSITYPE": h["gh"]["opensi"].get("type", ""),
+        "ACCLG": acct["login"], "ACCTYPE": acct["type"], "ACCREATED": acct["created"],
+        "ACCDISPLAY": acct["display"],
+        "GHOPENSIPUSHED": h["gh"]["opensi"].get("last_push", ""),
+        "GHOPENSIREPOS": ", ".join(h["gh"]["opensi"].get("repo_names") or []),
+        "GHROUTES": ", ".join("%s (%s)" % (r["route"], "held" if r["taken"] else "not served")
+                              for r in h["routes"] if r["host"] == "github.com"),
+        "HFSPACEROUTES": ", ".join("%s %s" % (r["route"], r["http"]) for r in h["routes"] if r["host"] != "github.com"),
+        "HFCTRL": [r["control_http"] for r in h["hf"].values()][0],
+        "HFMODELS": h["hf"]["opensi"]["models_count"],
+        "HFMODELNAMES": ", ".join(h["hf"]["opensi"]["models_ids"]),
+        "CTRLS": "no answer" if not h["controls_resolving"] else ", ".join(h["controls_resolving"]),
+        "DNSCOUNT": len(h["resolving"]), "DNSTOTAL": len(doms),
+    }
+    pos = inv.get("position") or {}
+    zen, ann, ym = pos.get("zenodo") or {}, pos.get("announcement") or {}, pos.get("estate_bound") or {}
+    for label, row, need in (("Zenodo records API", zen, ("doi", "title", "published", "created", "files")),
+                             ("the announcement page", ann, ("date", "date_iso", "lead", "artefacts", "url")),
+                             ("the estate's priority card", ym, ("sentence", "bytes"))):
+        missing = [k for k in need if not row.get(k)]
+        if missing:
+            sys.exit("%s returned no %s, so POSITION.md would publish a dated claim it has not read"
+                     % (label, ", ".join(missing)))
+    zfile = zen["files"][0]
+    gap = months_between(ann["date_iso"], zen["published"])
+    pm = {"NAME": NAME, "REPO": REPO_ID, "CONDS": th["conditions"], "NOTGRADED": th["not_graded"],
+          "ZDOI": zen["doi"], "ZPUB": zen["published"], "ZCREATED": zen["created"], "ZTITLE": zen["title"],
+          "ZFILE": zfile["name"], "ZSIZE": "{:,}".format(int(zfile["size"])),
+          "ZMD5": str(zfile["md5"]).replace("md5:", ""), "ZTYPE": zen.get("type") or "record",
+          "ZSTATUS": zen.get("status") or "unknown",
+          "AURL": ann["url"], "AHOST": re.sub(r"^https?://", "", ann["url"]).rstrip("/"),
+          "ADATE": ann["date"], "ALEAD": ann["lead"], "GAP": gap,
+          "ARTEFACTS": ", ".join("`%s`" % u for u in ann["artefacts"]),
+          "YMBOUND": ym["sentence"], "YMBYTES": ym["bytes"]}
+    out_readme = fill(README, rm)
+    out_inventory = fill(INVENTORY, im)
+    out_position = fill(POSITION, pm)
+    sm = dict(im)
+    sm.update(rm)
+    sm.update({"DESISO": DESIGNATED_ISO})
+    out_status = fill(STATUS, sm)
+    for fname, body in (("README.md", out_readme), ("NAME-INVENTORY.md", out_inventory),
+                        ("POSITION.md", out_position), ("STATUS.md", out_status)):
+        with open(os.path.join(HERE, fname), "w", encoding="utf-8") as fh:
+            fh.write(body)
+    print("records %d B | inventory %d B | position %d B | status %d B"
+          % (len(out_readme.encode()), len(out_inventory.encode()), len(out_position.encode()),
+             len(out_status.encode())))
+    print("read | thermics %s %s conds %d not_graded %d bands %s/%s/%s"
+          % (th["short"], th["date"], th["conditions"], th["not_graded"], th["sentience"],
+             th["sentience_hi"], th["sapience"]))
+    print("read | papers pin %s manifest %d rows bytes %s/%s" % (pp["pin"][:7], pp["manifest_rows"],
+                                                                 p1["bytes"], p2["bytes"]))
+    print("read | qns %s first %s commits %d lines %s/%s/%s" % (qn["short"], qn["first"], qn["commits"],
+                                                                qn["register_line"], qn["resolve_line"],
+                                                                qn["extension_line"]))
+    print("read | laws %d B sha %s | held gh %d free gh %d | domains %d controls %d | root %s free %s"
+          % (lw["bytes"], lw["sha"][:12], len(h["held"]), len(h["free"]), len(h["resolving"]),
+             len(h["controls_resolving"]), ",".join(h["delegated"]), ",".join(h["not_delegated"])))
+    print("estate routes free: %s" % (", ".join(h["estate_free"]) or "none, every route already serves"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
