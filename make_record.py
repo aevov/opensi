@@ -255,8 +255,8 @@ intelligence. The definition is published in two places inside `aevov/auf-papers
 
 | Paper | Definition | Bytes at the bundle's manifest row | SHA-256 | Manifested in |
 |---|---|---|---|---|
-| [Embodied_Thermodynamic_Organism.pdf](https://github.com/aevov/auf-papers/blob/main/@P1PATH@) | @P1SEC@: @P1DEFN@ | @P1BYTES@ | `@P1SHA@` | `@P1COMMIT@` @P1DATE@ |
-| [LBM_Definition_Declaration.pdf](https://github.com/aevov/auf-papers/blob/main/@P2PATH@) | @P2DEFN@, stated for @P2LAYERS@ | @P2BYTES@ | `@P2SHA@` | `@P2COMMIT@` @P2DATE@ |
+| [Embodied_Thermodynamic_Organism.pdf](https://github.com/aevov/auf-papers/blob/@PAPERPIN@/@P1PATH@) | @P1SEC@: @P1DEFN@ | @P1BYTES@ | `@P1SHA@` | `@P1COMMIT@` @P1DATE@ |
+| [LBM_Definition_Declaration.pdf](https://github.com/aevov/auf-papers/blob/@PAPERPIN@/@P2PATH@) | @P2DEFN@, stated for @P2LAYERS@ | @P2BYTES@ | `@P2SHA@` | `@P2COMMIT@` @P2DATE@ |
 
 The papers carry their own bound, and it is reproduced here as the PDF reads: "@PBOUND@"
 
