@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Grade the Open SI records against the reads they publish.
 
-The repository's claim is that every dated figure in README.md, NAME-INVENTORY.md, POSITION.md and
-STATUS.md is derived rather than typed. This instrument checks that in three ways: it rebuilds the records
+The repository's claim is that every dated figure in README.md, NAME-INVENTORY.md, POSITION.md, STATUS.md and
+ESTATE-MAP.md is derived rather than typed. This instrument checks that in three ways: it rebuilds the records
 from the committed inventory and requires the rebuild to be byte-identical, it re-derives individual
 anchors from the pinned sources and requires the published string to contain them, and it edits the
 inventory in memory and requires the generator to refuse. A cell that passes without firing is reported
 as unfireable, because a check that cannot fail on a wrong read is not grading the read.
 
-    python3 check_opensi.py            # form, drift, anchor and mutation cells
+ESTATE-MAP.md is graded from its own side as well: the published tables are read back out of the file and
+compared column by column to the inventory's rows, so a retyped count, a deleted row or a total that no longer
+adds up fails even though the generator would still rebuild it.
+
+    python3 check_opensi.py            # form, drift, anchor, register and mutation cells
     python3 check_opensi.py --live     # also re-run inventory.py and report which rows moved
+    python3 check_opensi.py --live-map # also refetch every route the register prints
 """
 
 import hashlib
@@ -19,9 +24,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RECORDS = ["README.md", "NAME-INVENTORY.md", "POSITION.md", "STATUS.md"]
+RECORDS = ["README.md", "NAME-INVENTORY.md", "POSITION.md", "STATUS.md", "ESTATE-MAP.md"]
 SOURCE_CLONES = ["thermics-repo", "auf-papers", "qns-specification"]
 FAILS = []
 
@@ -40,6 +46,23 @@ def read(path):
 def flat(text):
     """A record with its line wrapping removed, so a quoted span is matched on its own words."""
     return " ".join(text.split())
+
+
+def fence_mask(text):
+    """Which lines sit inside a fenced code block.
+
+    The placement register publishes the one command that reproduces each of its figures, and that command's
+    continuation lines begin with a pipe and run past the prose width. Grading them as table rows or as prose
+    would report a fault in a file whose tables are regular, so the two form cells read prose only.
+    """
+    open_, mask = False, []
+    for line in text.splitlines():
+        if line.startswith("```"):
+            open_ = not open_
+            mask.append(True)
+            continue
+        mask.append(open_)
+    return mask
 
 
 def build(tree, inventory):
@@ -70,13 +93,14 @@ def form_cells():
         left = sorted(set(re.findall(r"@[A-Z0-9]+@", text)))
         report("no-token:" + name, not left, "leftover %s" % ", ".join(left) if left
                else "%d B, no unfilled token" % len(text.encode()))
-        wide = [i for i, l in enumerate(text.splitlines(), 1)
-                if len(l) > 100 and not l.lstrip().startswith("|") and "`" not in l[:4]]
+        lines, fenced = text.splitlines(), fence_mask(text)
+        wide = [i for i, (l, in_fence) in enumerate(zip(lines, fenced), 1)
+                if len(l) > 100 and not in_fence and not l.lstrip().startswith("|") and "`" not in l[:4]]
         report("width:" + name, not wide, "lines over 100 columns: %s" % wide[:6] if wide
                else "every prose line within 100 columns")
         blocks, cur = [], []
-        for i, l in enumerate(text.splitlines(), 1):
-            if l.lstrip().startswith("|"):
+        for i, (l, in_fence) in enumerate(zip(lines, fenced), 1):
+            if l.lstrip().startswith("|") and not in_fence:
                 cur.append((i, len(re.split(r"(?<!\\)\|", l))))
             elif cur:
                 blocks.append(cur)
@@ -199,6 +223,153 @@ def anchor_cells():
     report("position-bound", bound in pflat, "estate bound sentence present: %s" % (bound in pflat))
 
 
+def row_route(url):
+    """The route a published row's link points at, which is the surface that row claims to be a read of."""
+    m = re.match(r"https://huggingface\.co/(spaces|datasets|models)/([^/]+/[^/]+)", url)
+    if m:
+        return "%s/%s" % (m.group(1), m.group(2))
+    m = re.match(r"https://github\.com/([^/]+/[^/]+)", url)
+    return m.group(1) if m else url
+
+
+def map_rows_read(text):
+    """The register's tables read back out of the published bytes, keyed by the route each row links to."""
+    out = {}
+    for line, in_fence in zip(text.splitlines(), fence_mask(text)):
+        if in_fence or not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+        m = re.match(r"\[([^\]]+)\]\(([^)]+)\)$", cells[0]) if cells else None
+        if m:
+            out[row_route(m.group(2))] = {"label": m.group(1), "cells": cells[1:]}
+    return out
+
+
+def expected_cells(row):
+    """What each column of one row has to print, derived from the read's fields rather than from the file."""
+    def cell(hits, http, label):
+        return str(hits) if hits is not None else "%s (%s)" % (label, http)
+
+    card = cell(row["card_hits"], row["card_http"], "no card")
+    if row["kind"] == "Space":
+        return [card, cell(row["page_hits"], row["page_http"], "no page"),
+                cell(row["served_hits"], row["served_http"], "no answer"), "{:,}".format(row["card_bytes"])]
+    return [card, "{:,}".format(row["card_bytes"])]
+
+
+def map_cells():
+    """Grade the placement register against the estate_map read, from the published side.
+
+    A generated file proves only that the generator is deterministic. These cells read ESTATE-MAP.md back and
+    compare it to the inventory row by row, so a figure typed over in the editor, a row deleted from a table, and
+    a total that stopped adding up are each refused rather than published.
+    """
+    import json
+    inv = json.load(open(os.path.join(HERE, "name-inventory.json"), encoding="utf-8"))
+    em = inv.get("estate_map") or {}
+    if not os.path.isfile(os.path.join(HERE, "ESTATE-MAP.md")):
+        report("map:row-set", False, "ESTATE-MAP.md is absent, so the register README.md links does not exist")
+        return
+    if not em.get("rows"):
+        report("map:row-set", False, "name-inventory.json carries no estate_map rows; run inventory.py")
+        return
+    text, tflat = read("ESTATE-MAP.md"), flat(read("ESTATE-MAP.md"))
+    pub, rows = map_rows_read(text), {r["route"]: r for r in em["rows"]}
+    missing, extra = sorted(set(rows) - set(pub)), sorted(set(pub) - set(rows))
+    report("map:row-set", not missing and not extra,
+           "%d routes in the read, %d rows in the register" % (len(rows), len(pub)) if not missing and not extra
+           else "read but unpublished: %s | published but unread: %s"
+                % (", ".join(missing[:4]) or "none", ", ".join(extra[:4]) or "none"))
+    wrong = []
+    for route, row in sorted(rows.items()):
+        got = pub.get(route, {}).get("cells")
+        if got is not None and got != expected_cells(row):
+            wrong.append("%s prints %s against the read's %s" % (route, got, expected_cells(row)))
+    report("map:row-counts", not wrong,
+           "every column of %d rows equals the read" % len(rows) if not wrong else "; ".join(wrong[:3]))
+    spaces = [r for r in em["rows"] if r["kind"] == "Space"]
+    carry, total = len([r for r in em["rows"] if r["card_hits"]]), len(em["rows"])
+    zero = len([r for r in em["rows"] if r["card_hits"] == 0])
+    wants = ["%d of %d surfaces carry the name on their card" % (carry, total),
+             "%d of the %d Spaces carry it on their index page" % (len([r for r in spaces if r["page_hits"]]),
+                                                                   len(spaces)),
+             "The cards that do not carry it are %d of %d" % (zero, total)]
+    absent = [w for w in wants if w not in tflat]
+    report("map:summary", not absent, "the three summary figures match the rows" if not absent
+           else "not published as read: %s" % "; ".join(absent))
+    labels = {"Space": "Spaces", "GitHub record": "GitHub records", "Dataset": "Datasets"}
+
+    def kind_phrase(kind):
+        subset = [r for r in em["rows"] if r["kind"] == kind]
+        return "%s: %d read, %d carrying, %d at zero, %d unreadable" % (
+            labels[kind], len(subset), len([r for r in subset if r["card_hits"]]),
+            len([r for r in subset if r["card_hits"] == 0]),
+            len([r for r in subset if r["card_hits"] is None]))
+
+    phrase = "; ".join(kind_phrase(k) for k in ("Space", "GitHub record", "Dataset")
+                       if any(r["kind"] == k for r in em["rows"]))
+    report("map:by-kind", phrase in tflat, "per-kind counts published as the rows add up" if phrase in tflat
+           else "the by-kind sentence disagrees with the tables")
+    # Each name is a backticked route, so the list is harvested token by token: a route can carry a period
+    # (aevov/wakanda-tech-3.0) and a capture that stops at the first one reads a truncated name.
+    m = re.search(r"The cards that do not carry it are (\d+) of \d+: ((?:`[^`]+`)(?:, ?`[^`]+`)*)\.", tflat)
+    published_gaps = sorted(set(re.findall(r"`([^`]+)`", m.group(2)))) if m else None
+    stated_zero = int(m.group(1)) if m else None
+    want_gaps = sorted(r["route"] for r in em["rows"] if r["card_hits"] == 0)
+    ok = published_gaps == want_gaps and stated_zero == len(want_gaps)
+    report("map:gaps", ok,
+           "%d zero rows named, matching the tables, with the stated count" % len(want_gaps) if ok
+           else "named %s against %d in the tables (%s), stated count %s"
+                % ((published_gaps or [])[:4], len(want_gaps), stated_zero, len(want_gaps)))
+    ctl, pos = em["control"], em["positive"]
+    reads = (ctl["route"] in tflat and str(ctl["http"]) in tflat and pos in tflat
+             and str(em["positive_hits"]) in tflat)
+    held = ctl["http"] != 200 and bool(em["positive_hits"])
+    report("map:controls", reads and held,
+           "control %s answered %s, positive %s counted %s, both published"
+           % (ctl["route"], ctl["http"], pos, em["positive_hits"]) if reads and held
+           else "a control is missing from the file or fails: control http %s, positive hits %s, published %s"
+                % (ctl["http"], em["positive_hits"], reads))
+    index = ["%s bytes" % "{:,}".format(em["index_bytes"]), "%s routes" % em["index_routes"],
+             em["index_url"], em["read_at"]]
+    report("map:index-read", all(n in tflat for n in index),
+           "the index read is dated, sized and routed in the file" if all(n in tflat for n in index)
+           else "index read figures absent: %s" % [n for n in index if n not in tflat])
+    bounds = ["general, commercial and political use of the words by other parties is not contested here",
+              "No count of pages beyond the index page", "No ranking of the surfaces"]
+    report("map:bounds", all(b in tflat for b in bounds),
+           "the register states the three bounds it does not claim" if all(b in tflat for b in bounds)
+           else "bound absent: %s" % [b[:34] for b in bounds if b not in tflat])
+    cmd = "grep -oiE 'open[ -]?si'"
+    in_code = any(cmd in l for l, f in zip(text.splitlines(), fence_mask(text)) if f)
+    report("map:readback", in_code and "tr '\\n' ' '" in tflat and "--live-map" in tflat,
+           "the published command counts the same pattern the read used, newlines flattened"
+           if in_code and "tr '\\n' ' '" in tflat else "the read-back recipe does not reproduce the counting rule")
+
+
+def _map(d):
+    """The estate_map section, refusing to edit an inventory that carries none."""
+    em = d.get("estate_map")
+    if not em or not em.get("rows"):
+        raise LookupError("the committed inventory carries no estate_map rows to edit")
+    return em
+
+
+def _row_with(d, field, value, kind=None):
+    for r in sorted(_map(d)["rows"], key=lambda x: x["route"]):
+        if r.get(field) == value and (kind is None or r["kind"] == kind):
+            return r
+    raise LookupError("no %s row prints %s == %r" % (kind or "surface", field, value))
+
+
+def _drop_row(d, pick):
+    """Delete one named row from the read, so the test asks whether the register notices a surface is gone."""
+    em = _map(d)
+    victim = pick(em)
+    em["rows"] = [r for r in em["rows"] if r["route"] != victim]
+    return victim
+
+
 def mutation_cells():
     import json
     tree = temp_tree()
@@ -221,11 +392,22 @@ def mutation_cells():
                                         if r.get("control")]),
         ("no-control-route", lambda d: d.__setitem__(
             "estate_routes", [r for r in d["estate_routes"] if not r.get("control")])),
+        # The register's own guards: a read that cannot separate a surface from nothing must stop the build.
+        ("map-index-refused", lambda d: _map(d).update(index_http=503, index_bytes=12)),
+        ("map-control-answered", lambda d: _map(d)["control"].update(http=200)),
+        ("map-positive-zero", lambda d: _map(d).update(positive_hits=0)),
+        ("map-own-row-dropped", lambda d: _drop_row(d, lambda em: "aevov/opensi")),
+        ("map-listed-space-dropped", lambda d: _drop_row(
+            d, lambda em: sorted(set(em.get("listing_spaces") or []) & {r["route"] for r in em["rows"]})[0])),
     ]
     try:
         for name, edit in cells:
             inv = json.loads(base)
-            edit(inv)
+            try:
+                edit(inv)
+            except LookupError as exc:
+                report("refuses:" + name, False, "%s" % exc)
+                continue
             rc, out = build(tree, json.dumps(inv))
             report("refuses:" + name, rc != 0,
                    "rc %d, %s" % (rc, out.strip().splitlines()[-1][:130]) if rc != 0
@@ -256,11 +438,24 @@ def sensitivity_cells():
         # the same rows.
         ("space-route-absent", lambda d: [r.update(auth_http=404, http=401, taken=False) for r in d["estate_routes"]
                                          if r["route"] == "spaces/wpwakanda/opensi"]),
+        # Each register figure has to move when the read behind it moves, or the row is prose about a number.
+        ("map-card-hit-moved", lambda d: _row_with(d, "card_hits", 0).update(card_hits=4)),
+        ("map-page-hit-moved", lambda d: _row_with(d, "page_hits", 0, "Space").update(page_hits=6)),
+        ("map-served-hit-moved", lambda d: _row_with(d, "served_hits", 0, "Space").update(served_hits=3)),
+        ("map-card-bytes-moved", lambda d: _row_with(d, "card_hits", 0).update(card_bytes=999999)),
+        ("map-index-bytes-moved", lambda d: _map(d).update(index_bytes=_map(d)["index_bytes"] + 7)),
+        ("map-read-date-moved", lambda d: _map(d).update(read_at="2026-01-02T03:04:05Z")),
+        ("map-github-row-dropped", lambda d: _drop_row(
+            d, lambda em: sorted(r["route"] for r in em["rows"] if r["kind"] == "GitHub record")[0])),
     ]
     try:
         for name, edit in cells:
             inv = json.loads(base)
-            edit(inv)
+            try:
+                edit(inv)
+            except LookupError as exc:
+                report("moves:" + name, False, "%s" % exc)
+                continue
             rc, out = build(tree, json.dumps(inv))
             if rc:
                 report("moves:" + name, True, "refused instead: %s" % out.strip().splitlines()[-1][:110])
@@ -280,6 +475,34 @@ def live_cell():
            if proc.returncode == 0 else "the inventory run failed: %s" % proc.stderr.strip()[:150])
 
 
+def live_map_cell():
+    """Fetch every route the register prints and refuse a figure the fresh read no longer gives.
+
+    The offline cells prove the published table matches the committed read. This cell asks the network again, so a
+    record that has drifted out of date — a card published after the read, a page whose placement was dropped — is
+    reported here rather than left in the file. A disagreement means the record needs regenerating, not editing.
+    """
+    sys.path.insert(0, HERE)
+    import inventory as iv
+    import json
+    em = json.load(open(os.path.join(HERE, "name-inventory.json"), encoding="utf-8"))["estate_map"]
+    pub, wrong = map_rows_read(read("ESTATE-MAP.md")), []
+    started = time.time()
+    for route in sorted(pub):
+        fresh = iv._surface_row(route, "live")
+        if expected_cells(fresh) != pub[route]["cells"]:
+            wrong.append("%s prints %s, a fresh read gives %s"
+                         % (route, pub[route]["cells"], expected_cells(fresh)))
+    code, _ = iv.get(iv.hub_raw(em["control"]["route"]), as_json=False)
+    pos = iv._surface_row(em["positive"], "live")
+    ctl_ok, pos_ok = code != 200, bool(pos["card_hits"])
+    detail = ("%d routes refetched in %ds, %d disagreeing; control %s answered %s, own card counts %s"
+              % (len(pub), time.time() - started, len(wrong), em["control"]["route"], code, pos["card_hits"]))
+    report("map:live-routes", not wrong and ctl_ok and pos_ok, detail if not wrong and ctl_ok and pos_ok
+           else "%d of %d routes disagree: %s" % (len(wrong), len(pub), "; ".join(wrong[:4])) if wrong
+           else detail)
+
+
 def main():
     if not all(os.path.isdir(os.path.join(os.environ.get("OPENSI_SCRATCH", os.path.dirname(HERE)), d))
                for d in SOURCE_CLONES):
@@ -288,10 +511,13 @@ def main():
     form_cells()
     drift_cell()
     anchor_cells()
+    map_cells()
     mutation_cells()
     sensitivity_cells()
     if "--live" in sys.argv:
         live_cell()
+    if "--live-map" in sys.argv:
+        live_map_cell()
     print("check_opensi: %s" % ("PASS" if not FAILS else "FAIL " + ", ".join(FAILS)))
     return 0 if not FAILS else 1
 

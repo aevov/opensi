@@ -350,6 +350,7 @@ Neither is an argument about a third party's use of a word.
 | The conditions record | [aevov/thermics](https://github.com/aevov/thermics) | The @CONDS@ conditions, with the status of each |
 | The naming layer | [aevov/qns-specification](https://github.com/aevov/qns-specification) | The `.q` and `.quantum` resolution protocol |
 | The definition's source papers | [aevov/auf-papers](https://github.com/aevov/auf-papers) | The two PDFs quoted above, with their manifest digests |
+| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The @MAPSURFACES@ surfaces this estate publishes, @MAPCARRYS@ of them carrying the name at the read of @MAPREAD@ |
 
 ## What this record does not claim
 
@@ -375,6 +376,7 @@ Neither is an argument about a third party's use of a word.
 | `README.md` | `make_record.py` | The designation's own summary: the class, the conditions, the naming route, the surfaces |
 | `NAME-INVENTORY.md` | `make_record.py` | The holder register: GitHub, Hugging Face, domain, RDAP, served title, root delegation |
 | `POSITION.md` | `make_record.py` | The positioning sentence and the two dated artefacts it rests on |
+| `ESTATE-MAP.md` | `make_record.py` | The placement register: every surface this estate publishes, with the count of the name on each card and page, and the read date |
 | `STATUS.md` | `make_record.py` | The read register: which instrument produced each figure, and at what moment |
 | `DESIGNATION.md` | not regenerated | The direction the owner gave, the three reasons no account rename was performed, and the limits of what a definition asserts |
 | `name-inventory.json` | `inventory.py` | The raw reads every record above is derived from |
@@ -611,6 +613,77 @@ def root_rows(h):
     return "\n".join(out)
 
 
+def surface_cell(row, field, label):
+    """One read as a table cell: a count when the route answered, the status when it did not.
+
+    A failed fetch is not a zero. Printing the status keeps a surface whose host refused the ask out of the
+    carrying count and out of the gap count, which is the difference between a register and an assertion.
+    """
+    hits, code = row.get(field), row.get(field.replace("hits", "http"), row.get("card_http"))
+    if hits is None:
+        return "%s (%s)" % (label, code)
+    return str(hits)
+
+
+def map_rows(em, kind):
+    rows = [r for r in em["rows"] if r["kind"] == kind]
+    out = []
+    for r in sorted(rows, key=lambda x: (x["route"].split("/", 1)[-1] if "/" in x["route"] else x["route"]).lower()):
+        slug = r["route"].split("/", 1)[-1]
+        link = "[%s](%s)" % (slug, published_route(r["card_url"]))
+        card = surface_cell(r, "card_hits", "no card")
+        bytes_read = "{:,}".format(r["card_bytes"]) if r.get("card_bytes") else "-"
+        if kind == "Space":
+            out.append("| %s | %s | %s | %s | %s |"
+                       % (link, card, surface_cell(r, "page_hits", "no page"),
+                          surface_cell(r, "served_hits", "no answer"), bytes_read))
+        else:
+            out.append("| %s | %s | %s |" % (link, card, bytes_read))
+    if not out:
+        sys.exit("the placement read carries no %s rows, so this table would print a heading over an empty set"
+                 % kind.lower())
+    return "\n".join(out)
+
+
+def published_route(raw_url):
+    """The browser-facing route for a row, derived from the raw route the read fetched.
+
+    A reader who wants the bytes is given the raw route in the commands section; a reader who wants to look at the
+    surface is given the page it is served on. Both come from the same string the read used.
+    """
+    m = re.match(r"https://huggingface\.co/(spaces|datasets)/([^/]+/[^/]+)/raw/main/README\.md$", raw_url)
+    if m:
+        return "https://huggingface.co/%s/%s" % (m.group(1), m.group(2))
+    m = re.match(r"https://raw\.githubusercontent\.com/([^/]+/[^/]+)/HEAD/README\.md$", raw_url)
+    if m:
+        return "https://github.com/%s" % m.group(1)
+    return raw_url
+
+
+KIND_LABEL = {"Space": "Spaces", "GitHub record": "GitHub records", "Dataset": "Datasets"}
+
+
+def map_counts(em):
+    """The register's summary figures, each a count over the rows rather than a number written here."""
+    rows = em["rows"]
+    spaces = [r for r in rows if r["kind"] == "Space"]
+    by_kind = {}
+    for kind in ("Space", "GitHub record", "Dataset"):
+        subset = [r for r in rows if r["kind"] == kind]
+        by_kind[kind] = (len(subset), len([r for r in subset if r["card_hits"]]),
+                         len([r for r in subset if r["card_hits"] == 0]),
+                         len([r for r in subset if r["card_hits"] is None]))
+    gaps = [r["route"] for r in rows if r["card_hits"] == 0]
+    return {"total": len(rows), "carry": len([r for r in rows if r["card_hits"]]),
+            "zero": len(gaps), "unreadable": len([r for r in rows if r["card_hits"] is None]),
+            "spaces": len(spaces),
+            "page_carry": len([r for r in spaces if r["page_hits"]]),
+            "page_zero": [r["route"].split("/", 1)[-1] for r in spaces if r["page_hits"] == 0],
+            "served_carry": len([r for r in spaces if r["served_hits"]]),
+            "by_kind": by_kind, "gaps": gaps,
+            "gap_phrase": ", ".join("`%s`" % g for g in sorted(gaps))}
+
+
 POSITION = """# What the designation is positioned against
 
 @NAME@ is designated as the open, quantum-native platform for the substrate class the thermic record
@@ -686,6 +759,7 @@ read disagree.
 | Resolver reachability | @READAT@ | `inventory.py` | Whether the naming route is stated as live. On this read it is stated as specified and not reached |
 | Laws card | @READAT@ | HTTP read of the Space's card bytes | The @LAWSBYTES@ bytes and the digest quoted for the six governance sentences |
 | Positioning | @READAT@ | `inventory.py` | The two dated artefact rows and the bound sentence in POSITION.md. The deposit read took @ZASKS@ |
+| Placement register | @MAPREAD@ | `inventory.py`, one fetch per surface route | The counts in ESTATE-MAP.md: @MAPTOTAL@ surfaces read, @MAPCARRY@ carrying the name on their card, @MAPZERO@ at zero |
 
 | Route | Read on this date | Result of the read |
 |---|---|---|
@@ -698,6 +772,98 @@ Re-running `inventory.py` changes `read_at`, and the generator refuses a build w
 designation date @DESISO@, so a later reader re-reads rather than republishes stale rows. A third party may
 register, rename or republish a holder at any time; the rows above state what was returned on the date
 named beside them.
+"""
+
+
+MAP = """# Where the designation is placed across the estate
+
+This file is a register of placement. It states which surfaces this estate publishes carry the name
+@NAME@, and how many times each carries it. Every row is read: `inventory.py` fetched the bytes of each route
+on @MAPREAD@ and counted the term in them, and `make_record.py` wrote the tables below from those rows.
+
+The rows at zero are kept in the register. They are surfaces of this estate that do not carry the name, and a
+placement register that lists only the placements states something untrue about its own coverage.
+
+## How the row set and each count are obtained
+
+- The surfaces are every Hugging Face or GitHub route named by the estate's own index page, together with every
+  Space in the owner's public listing. The index page was read as @MAPINDEXBYTES@ bytes of
+  `@MAPINDEXURL@`, which named @MAPINDEXROUTES@ routes; the listing at
+  `https://huggingface.co/api/spaces?author=@MAPOWNER@` answered @MAPLISTING@ and carries @MAPSPACETOTAL@
+  Spaces. A lane added to the estate index appears in this file on the next read with no edit to the instrument.
+- The card read is that surface's `README.md` at its repository route, and the page read is a Space's
+  `index.html` at the same route. Both are taken from the repository route rather than the served page, because
+  a static Space adds its own markup to an HTML body and a byte count off the served page describes that markup
+  rather than the file.
+- The served column is the Space's own host root, `https://@MAPOWNER@-<slug>.static.hf.space/`, fetched as a
+  body. It is published beside the repository read because it is the route a reader arrives on, and the two
+  counts differ by the markup the host injects.
+- The count is occurrences of the pattern `@MAPTERM@`, matched case-insensitively over the bytes fetched, so the
+  three written forms of the name (`opensi`, `open si`, `open-si`) are counted by one rule.
+- Two controls travel with the tables. A route assembled at random under the same namespace,
+  `@MAPCTRL@`, answered @MAPCTRLHTTP@, which is the shape that separates a surface with nothing behind it from a
+  surface that carries the name zero times. This record's own card, `@MAPPOSROUTE@`, counted
+  @MAPPOS@ occurrences; a counter reporting zero there is a broken counter rather than an absent placement, and
+  the build stops on it.
+- Where a route did not answer 200 the row prints that status instead of a count, so a refused read is neither
+  counted as a placement nor as a gap.
+
+## Spaces
+
+| Surface | Card | Index page | Served page | Card bytes |
+|---|---|---|---|---|
+@MAPSPACEROWS@
+
+## GitHub records
+
+| Surface | Card | Card bytes |
+|---|---|---|
+@MAPGHROWS@
+
+## Dataset cards
+
+| Surface | Card | Card bytes |
+|---|---|---|
+@MAPDATASETROWS@
+
+## What the register states today
+
+@MAPCARRY@ of @MAPTOTAL@ surfaces carry the name on their card, and @MAPPAGECARRY@ of the @MAPSPACETOTAL@
+Spaces carry it on their index page. By surface kind: @MAPBYKIND@. Routes that answered something other than 200
+at this read: @MAPUNREADABLE@, each printed with its status rather than a count.
+
+The cards that do not carry it are @MAPZERO@ of @MAPTOTAL@: @MAPGAPS@.
+
+## Reading a row back
+
+Each figure in the tables is one command:
+
+```
+curl -s https://huggingface.co/spaces/@MAPOWNER@/<slug>/raw/main/README.md \\
+  | tr '\\n' ' ' | grep -oiE 'open[ -]?si' | wc -l
+```
+
+The `tr` is there because the counted pattern allows a break between the two words, which is what `@MAPTERM@`
+means: a page that sets `Open` at the end of one line and `SI` at the start of the next carries the name once.
+Flattening the newlines first reproduces the read; on the surfaces in these tables the two forms of the command
+agree, and they can differ on a page that hyphenates the name across a line.
+
+For a GitHub record substitute
+`https://raw.githubusercontent.com/@GHUSER@/<repo>/HEAD/README.md`, and for the page column substitute
+`raw/main/index.html`. `python3 check_opensi.py --live-map` repeats the ask for every row in this file and
+refuses the record when a published figure and a fresh read disagree.
+
+## What this register does not state
+
+- No limit on anyone else's use of the words. A placement on this register says where this estate writes its own
+  name. The designation rests on substrate conditions published with a status on each row in
+  [README.md](README.md), and general, commercial and political use of the words by other parties is not
+  contested here.
+- No count of pages beyond the index page. Each Space in this estate publishes several pages, and the served
+  column reads the one a reader arrives on. A lane's internal pages are graded by that lane's own checker, which
+  is named in the records this estate cites.
+- No ranking of the surfaces. A row carrying the name once and a row carrying it twenty times are both placements;
+  the number is a count of occurrences in fetched bytes and measures nothing else.
 """
 
 
@@ -753,9 +919,35 @@ def main():
     if not acct.get("created") or "SI" not in (acct.get("display") or ""):
         sys.exit("the estate account read gives no creation date or no abbreviation in its display name, so the "
                  "row naming the estate's GitHub surface would be asserted rather than read")
+    em = inv.get("estate_map") or {}
+    if not em.get("rows"):
+        sys.exit("the name inventory carries no estate_map rows, so the placement register would publish counts "
+                 "no read produced: run inventory.py")
+    ctl = em.get("control") or {}
+    if ctl.get("http") == 200:
+        sys.exit("the random control route %s answered 200, so a 200 on a surface separates nothing and the "
+                 "register's zeros are unreadable" % ctl.get("route"))
+    if not em.get("positive_hits"):
+        sys.exit("the estate's own designation card %s counts no occurrence of the term, so the counting rule is "
+                 "broken and every figure in the register would be a reading of the instrument"
+                 % em.get("positive"))
+    if "%s/%s" % (REPO_ID.split("/")[0], REPO_ID.split("/")[1]) not in {r["route"] for r in em["rows"]}:
+        sys.exit("the register read no row for %s, so the surface that defines the designation is absent from "
+                 "the map of where it is placed" % REPO_ID)
+    if em.get("index_http") != 200 or em.get("index_bytes", 0) < 2000:
+        sys.exit("the estate index read recorded in the inventory answered %s over %s bytes, so the row set this "
+                 "register is derived from has nothing behind it" % (em.get("index_http"), em.get("index_bytes")))
+    unlisted = sorted(set(em.get("listing_spaces") or []) - {r["route"] for r in em["rows"]})
+    if unlisted:
+        sys.exit("the owner's Space listing carries %s with no row in the register, so the published totals would "
+                 "state a coverage the read did not establish" % ", ".join(unlisted))
     rm = {
         "NAME": NAME, "LONG": DESIGNATED_LONG, "REPO": REPO_ID, "SPACE": SPACE_ID, "HOST": SPACE_HOST,
         "READAT": read_at, "AUTHOR": AUTHOR, "ORG": ORG, "PAPERPIN": pp["pin"][:7],
+        # The placement register is read in the same run as the holders, so the row naming it carries its own
+        # date rather than the date of the row it sits beside in README.md.
+        "MAPREAD": em["read_at"], "MAPSURFACES": len(em["rows"]),
+        "MAPCARRYS": len([r for r in em["rows"] if r["card_hits"]]),
         "P1PATH": p1["path"], "P1BYTES": p1["bytes"], "P1SHA": p1["sha"], "P1COMMIT": p1["commit"],
         "P1SEC": "§" + p1["section"], "P1DEFN": p1["defn"], "PBOUND": p1["bound"],
         "P2LAYERS": p2["layers"], "P2DEFN": p2["defn"],
@@ -854,15 +1046,40 @@ def main():
           "ADATE": ann["date"], "ALEAD": ann["lead"], "GAP": gap,
           "ARTEFACTS": ", ".join("`%s`" % u for u in ann["artefacts"]),
           "YMBOUND": ym["sentence"], "YMBYTES": ym["bytes"]}
+    mc = map_counts(em)
+    if mc["total"] != len(em["rows"]):
+        sys.exit("the register's totals cover %d rows against %d read, so a surface kind is uncounted"
+                 % (mc["total"], len(em["rows"])))
+    mm = {
+        "NAME": NAME, "MAPREAD": em["read_at"], "MAPINDEXURL": em["index_url"],
+        "MAPINDEXBYTES": "{:,}".format(em["index_bytes"]), "MAPINDEXROUTES": em["index_routes"],
+        "MAPOWNER": SPACE_ID.split("/")[0], "MAPLISTING": em["listing_http"],
+        "MAPSPACETOTAL": mc["spaces"], "MAPTERM": em["term_pattern"],
+        "MAPCTRL": ctl.get("route"), "MAPCTRLHTTP": ctl.get("http"),
+        "MAPPOSROUTE": em["positive"], "MAPPOS": em["positive_hits"],
+        "MAPSPACEROWS": map_rows(em, "Space"), "MAPGHROWS": map_rows(em, "GitHub record"),
+        "MAPDATASETROWS": map_rows(em, "Dataset"),
+        "MAPCARRY": mc["carry"], "MAPTOTAL": mc["total"], "MAPPAGECARRY": mc["page_carry"],
+        "MAPZERO": mc["zero"], "MAPUNREADABLE": mc["unreadable"], "MAPGAPS": mc["gap_phrase"],
+        "MAPBYKIND": "; ".join("%s: %d read, %d carrying, %d at zero, %d unreadable"
+                               % (KIND_LABEL[kind], *mc["by_kind"][kind])
+                               for kind in ("Space", "GitHub record", "Dataset")
+                               if mc["by_kind"][kind][0]),
+        "GHUSER": REPO_ID.split("/")[0],
+    }
+
     out_readme = fill(README, rm)
     out_inventory = fill(INVENTORY, im)
     out_position = fill(POSITION, pm)
+    out_map = fill(MAP, mm)
     sm = dict(im)
     sm.update(rm)
-    sm.update({"DESISO": DESIGNATED_ISO, "ZASKS": pm["ZASKS"]})
+    sm.update({"DESISO": DESIGNATED_ISO, "ZASKS": pm["ZASKS"], "MAPREAD": em["read_at"],
+               "MAPTOTAL": mc["total"], "MAPCARRY": mc["carry"], "MAPZERO": mc["zero"]})
     out_status = fill(STATUS, sm)
     for fname, body in (("README.md", out_readme), ("NAME-INVENTORY.md", out_inventory),
-                        ("POSITION.md", out_position), ("STATUS.md", out_status)):
+                        ("POSITION.md", out_position), ("STATUS.md", out_status),
+                        ("ESTATE-MAP.md", out_map)):
         with open(os.path.join(HERE, fname), "w", encoding="utf-8") as fh:
             fh.write(body)
     print("records %d B | inventory %d B | position %d B | status %d B"
@@ -880,6 +1097,14 @@ def main():
           % (lw["bytes"], lw["sha"][:12], len(h["held"]), len(h["free"]), len(h["resolving"]),
              len(h["controls_resolving"]), ",".join(h["delegated"]), ",".join(h["not_delegated"])))
     print("estate routes free: %s" % (", ".join(h["estate_free"]) or "none, every route already serves"))
+    print("read | estate map %s over %d surfaces: %d carrying, %d at zero, %d unreadable, %d of %d Spaces "
+          "carrying on their index page (index %d routes, control %s)"
+          % (em["read_at"], mc["total"], mc["carry"], mc["zero"], mc["unreadable"], mc["page_carry"],
+             mc["spaces"], em["index_routes"], ctl.get("http")))
+    print("map | %d B, %d Space rows, %d GitHub rows, %d dataset rows"
+          % (len(out_map.encode()), len([r for r in em["rows"] if r["kind"] == "Space"]),
+             len([r for r in em["rows"] if r["kind"] == "GitHub record"]),
+             len([r for r in em["rows"] if r["kind"] == "Dataset"])))
     return 0
 
 

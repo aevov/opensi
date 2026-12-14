@@ -1,7 +1,7 @@
 # Who holds the string opensi, and what this estate holds
 
 Every row is the shape of a read, not a judgement about entitlement. The reads were taken
-2026-12-14T07:10:24Z by `inventory.py`, which is committed here so a later reader re-runs them
+2026-12-14T09:11:54Z by `inventory.py`, which is committed here so a later reader re-runs them
 instead of trusting this file. Each class of read is published with the control that would falsify
 it: a random sibling asked the same way at the same moment, and a top-level label that is known to
 be delegated.
@@ -42,7 +42,7 @@ route that serves nothing: asked without a credential the Hub answers 401 for a 
 object and for a private Space alike, so that read alone cannot say a route is free, while asked
 with the owner's credential the same route answers 404, which is what a route with no object behind
 it answers. The control ask used a random slug under the same namespace:
-spaces/wpwakanda/zzp9xbdp7dd answered 401 unauthenticated and 404 authenticated, so the
+spaces/wpwakanda/zz6e62w1pz1 answered 401 unauthenticated and 404 authenticated, so the
 authenticated read distinguishes the two shapes rather than reporting a permission error for every
 route. A route this designation is not published on is therefore read as absent from its
 authenticated 404, not inferred from a refusal.
@@ -72,8 +72,8 @@ not resolve.
 |---|---|---|---|
 | `.quantum` | none | no | no answer for the random label |
 | `.q` | none | no | no answer for the random label |
-| `.com` | k.gtld-servers.net., i.gtld-servers.net., g.gtld-servers.net | yes | no answer for the random label |
-| `.ai` | v0n3.nic.ai., v0n1.nic.ai., v2n1.nic.ai. | yes | no answer for the random label |
+| `.com` | e.gtld-servers.net., b.gtld-servers.net., m.gtld-servers.net | yes | no answer for the random label |
+| `.ai` | v0n3.nic.ai., v2n1.nic.ai., v2n0.nic.ai. | yes | no answer for the random label |
 
 `.quantum` and `.q` carry no delegation in the root, so the absence of `opensi.quantum` from the
 domain system is a property of those top-level labels and not of the string `opensi`. `com` and `ai`
@@ -87,7 +87,7 @@ table is the read behind it.
 | Host | Addresses returned | Where the specification uses it |
 |---|---|---|
 | `qns.cr8os.cloud` | no answer | the register and resolve routes it documents |
-| `docs.qns.cr8os.cloud` | no answer | the documentation host named at README.md:124 |
+| `docs.qns.cr8os.cloud` | no answer | the documentation host named at README.md:145 |
 | `cr8os.cloud` | 104.21.2.184, 172.67.129.140 | the estate host the naming service is published under |
 | `my.quantumcloud.one` | 104.21.66.80, 172.67.157.132 | the updated-information route named at README.md:49 |
 
@@ -97,7 +97,7 @@ table is the read behind it.
 | `myapp.q` | https://qns.cr8os.cloud/v1/resolve/myapp.q | no connection, so no answer was returned to grade |
 
 The specification publishes the register route at `README.md:26` and the resolve route at
-`README.md:34` of commit `afcda63`, read on the date above. The resolve host returned no address on
+`README.md:34` of commit `27c686a`, read on the date above. The resolve host returned no address on
 this read, so this file states the naming route as specified in `aevov/qns-specification` and not as
 reached. The example name in the specification's own line was asked beside `opensi.q` and returned
 the same shape, so the empty answer is a property of the host read and not of this name.

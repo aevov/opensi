@@ -13,11 +13,18 @@ cannot be mistaken for a registration; the Hugging Face reads include a random p
 mistaken for a held login. A name is reported as held only when the read that grades it returned the held shape,
 and the read that would falsify it is printed beside it.
 
+`estate_map_read()` takes the other direction: not who else holds the string, but where this estate places it. Its
+row set is read from the estate's own published index page and from the owner's Space listing, and each row counts
+the designation's term in that surface's published card and page bytes. The same two controls apply, in the
+opposite shape: a random route must not answer 200, and this record's own card must count the term, because a zero
+on the surface that names it is a broken counter rather than an absent placement.
+
 `--offline FILE` replays a previous run's JSON instead of the network, so `check_opensi.py` can prove its cells
 fire without a second round of asks.
 """
 import html
 import json
+import hashlib
 import os
 import random
 import re
@@ -244,6 +251,104 @@ def estate_routes():
     return rows
 
 
+def _sha(b):
+    return hashlib.sha256(b or b"").hexdigest()
+
+
+# The surfaces the map reads, and the rule that picks them. The row set is not a list typed here: it is every
+# Hugging Face or GitHub route named by the estate's own published index page, plus every Space in the owner's
+# public listing, so a lane added to the estate appears on the map without this file being edited. The index page
+# is read from the repository route rather than the served host, because a static Space injects its own markup
+# into an HTML body and a byte count taken from the served page is a figure about that markup.
+ESTATE_LOGIN = "aevov"
+ESTATE_OWNER = "wpwakanda"
+ESTATE_INDEX = "spaces/%s/%s" % (ESTATE_OWNER, "aevov-site")
+ESTATE_ROUTE_RE = re.compile(r"https://huggingface\.co/(?:spaces|datasets|models)/%s/[A-Za-z0-9._-]+"
+                             r"|https://github\.com/%s/[A-Za-z0-9._-]+" % (ESTATE_OWNER, ESTATE_LOGIN))
+# One pattern for all three written forms the designation is published in, so a card that writes the name with a
+# space and a page that writes it closed are counted by the same rule.
+DESIGNATION_RE = re.compile(r"open[\s\-]?si", re.I)
+SURFACE_KINDS = {"spaces": "Space", "datasets": "Dataset", "models": "Model", ESTATE_LOGIN: "GitHub record"}
+
+
+def hub_raw(route, path="README.md"):
+    """The repository bytes behind a Hub route, which is the read a reader can reproduce with one curl."""
+    return "https://huggingface.co/%s/raw/main/%s" % (route, path)
+
+
+def space_host(route):
+    """The static host a Space's pages are served on, derived from its route rather than typed per lane."""
+    return "https://%s-%s.static.hf.space/" % (ESTATE_OWNER, route.rstrip("/").split("/")[-1])
+
+
+def github_raw(route, path="README.md"):
+    return "https://raw.githubusercontent.com/%s/HEAD/%s" % (route, path)
+
+
+def surface_bytes(route):
+    """The card route, and the page route when the surface is a Space that serves one."""
+    if route.startswith("spaces/"):
+        return hub_raw(route), hub_raw(route, "index.html"), space_host(route)
+    if route.startswith(("datasets/", "models/")):
+        return hub_raw(route), None, None
+    return github_raw(route), None, None
+
+
+def _surface_row(route, source):
+    card, page, served = surface_bytes(route)
+    code, body = get(card, as_json=False)
+    text = (body or b"").decode("utf-8", "replace")
+    row = {"route": route, "kind": SURFACE_KINDS.get(route.split("/", 1)[0], "GitHub record"),
+           "source": source, "card_url": card, "card_http": code, "card_bytes": len(body or b""),
+           "card_sha": _sha(body), "card_hits": len(DESIGNATION_RE.findall(text)) if code == 200 else None,
+           "page_url": page, "page_http": None, "page_bytes": None, "page_hits": None,
+           "served_url": served, "served_http": None, "served_hits": None}
+    if page:
+        p_code, p_body = get(page, as_json=False)
+        p_text = (p_body or b"").decode("utf-8", "replace")
+        row.update(page_http=p_code, page_bytes=len(p_body or b""), page_sha=_sha(p_body),
+                   page_hits=len(DESIGNATION_RE.findall(p_text)) if p_code == 200 else None)
+        # The served page is the route a reader arrives on, so its status is read too. A host that answers with
+        # its start-up body rather than the tree carries no term yet, which is recorded as a low count on that
+        # column alone and never merged into the repository read beside it.
+        s_code, s_body = get(served, as_json=False, timeout=40)
+        s_text = (s_body or b"").decode("utf-8", "replace")
+        row.update(served_http=s_code, served_bytes=len(s_body or b""),
+                   served_hits=len(DESIGNATION_RE.findall(s_text)) if s_code == 200 else None)
+    return row
+
+
+def estate_map_read():
+    """Every surface the estate publishes, and how many times each carries the designation's name.
+
+    Two controls travel with the rows. A random route under the same namespaces is asked the same way, and an
+    answer other than 404 there means the counter would be reading a soft-404 body as a surface. The estate's own
+    designation record is asked as the positive control: it publishes the name on every one of its surfaces, so a
+    zero there says the counting rule is broken and not that the estate has lost its own placement.
+    """
+    code, body = get(hub_raw(ESTATE_INDEX, "index.html"), as_json=False)
+    index_text = (body or b"").decode("utf-8", "replace")
+    named = {re.sub(r"^https://(?:huggingface\.co|github\.com)/", "", u)
+             for u in ESTATE_ROUTE_RE.findall(index_text)}
+    listing_code, listed = get("https://huggingface.co/api/spaces?author=%s&limit=200" % ESTATE_OWNER)
+    listed_routes = {"spaces/" + (r.get("id") or "") for r in (listed or []) if r.get("id")}
+    control = "spaces/%s/%s" % (ESTATE_OWNER, rand(9))
+    c_code, c_body = get(hub_raw(control), as_json=False)
+    rows = [_surface_row(r, "index") for r in sorted(named)]
+    for extra in sorted(listed_routes - named):
+        rows.append(_surface_row(extra, "listing"))
+    positive = _surface_row("%s/%s" % (ESTATE_LOGIN, HANDLES[0]), "control")
+    return {"read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "index_route": ESTATE_INDEX, "index_url": hub_raw(ESTATE_INDEX, "index.html"),
+            "index_http": code, "index_bytes": len(body or b""),
+            "index_sha": _sha(body), "index_routes": len(named),
+            "listing_http": listing_code, "listing_spaces": sorted(listed_routes),
+            "term_pattern": DESIGNATION_RE.pattern,
+            "control": {"route": control, "http": c_code, "bytes": len(c_body or b"")},
+            "positive": positive["route"], "positive_hits": positive["card_hits"],
+            "rows": rows}
+
+
 def resolver_read():
     """Whether the naming route the specification publishes is reachable, read rather than assumed.
 
@@ -272,16 +377,20 @@ ZENODO_ID = "19226112"
 ANNOUNCE_URL = "https://openai.com/index/navier-stokes-solution/"
 
 
-def ask(url, tries=3, as_json=True, pause=2):
+def ask(url, tries=3, as_json=True, pause=2, timeout=90):
     """One read of a record the published row quotes, retried while the host answers 5xx or not at all.
 
     The Zenodo records API returns 500 for a live record sometimes, and a single failed ask makes the build
     refuse on a fact that is not about the record. The attempt count is published with the read, so a row that
     needed three asks says so rather than looking like a clean one-shot answer.
+
+    `timeout` is 90 s rather than the 20 s the other reads use because that host answers the records API in
+    27 s measured on this machine on 2026-12-14, while its HTML record page answers in 10 s. A shorter wait
+    records a live deposit as unread, which is a fault of the ask and not of the record.
     """
     code, body = 0, None
     for i in range(tries):
-        code, body = get(url, as_json=as_json)
+        code, body = get(url, as_json=as_json, timeout=timeout)
         if code not in (0,) and code < 500:
             return code, body, i + 1
         time.sleep(pause)
@@ -306,7 +415,7 @@ def zenodo_read(zen_id=ZENODO_ID):
 
 def announcement_read(url=ANNOUNCE_URL):
     """The party's own page: its printed date, the lead sentence verbatim, and the routes it links for artefacts."""
-    code, body = get(url, as_json=False)
+    code, body = get(url, as_json=False, timeout=60)
     text = (body or b"").decode("utf-8", "replace")
     date = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)"
                      r"\s+\d{1,2},\s+20\d\d", text)
@@ -358,8 +467,25 @@ def main():
            "root": [root_read(t) for t in QNS_TLDS],
            "rdap": [rdap_read(d) for d in DOMAINS if d.rsplit(".", 1)[1] in RDAP],
            "served_titles": [{"domain": d, "title": serving_title("https://%s" % d)} for d in DOMAINS],
-           "estate_routes": estate_routes(), "resolver": resolver_read(),
+           "estate_routes": estate_routes(), "estate_map": estate_map_read(),
+           "resolver": resolver_read(),
            "estate_account": estate_account("aevov"), "position": position_read()}
+    em = rec["estate_map"]
+    if em["index_http"] != 200 or em["index_bytes"] < 2000:
+        sys.exit("the estate index route %s answered %s over %d bytes, so the map's row set has nothing to be "
+                 "derived from" % (em["index_route"], em["index_http"], em["index_bytes"]))
+    if not em["index_routes"]:
+        sys.exit("the estate index page carries no Hub or GitHub route of this estate, so the map would publish "
+                 "an empty surface set as the estate's placement register")
+    if em["control"]["http"] == 200:
+        sys.exit("the random route %s answered 200, so a 200 on a surface says nothing and the map's counts are "
+                 "graded by a control that fails" % em["control"]["route"])
+    if not em["positive_hits"]:
+        sys.exit("the estate's own designation card %s counts no occurrence of the term, so the counting rule is "
+                 "broken and every zero on the map is unreadable" % em["positive"])
+    if len(em["listing_spaces"]) and not set(em["listing_spaces"]) <= {r["route"] for r in em["rows"]}:
+        missing = sorted(set(em["listing_spaces"]) - {r["route"] for r in em["rows"]})
+        sys.exit("the owner's Space listing carries %s, which the map read no row for" % ", ".join(missing))
     with open(OUT, "w") as fh:
         json.dump(rec, fh, indent=1, sort_keys=True)
     held_gh = [r["name"] for r in rec["github"] if r["held"]]
