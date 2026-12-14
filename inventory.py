@@ -62,11 +62,36 @@ def gh_token():
 
 
 _TOKEN = None
+_HF = None
 
 
-def get(url, as_json=True, timeout=20):
+def hf_token():
+    """The estate's own Hub token, read from ~/.config/hf-netrc for one purpose.
+
+    An unauthenticated ask of `api/spaces/<route>` returns 401 for a route that does not exist and 401 for a
+    private Space, so it cannot distinguish the two. The owner's token makes that ask return 404 for an absent
+    route. The value is used as a header in this process only: it is never printed, never written into the
+    inventory, and never placed in a URL.
+    """
+    global _HF
+    if _HF is None:
+        try:
+            with open(os.path.expanduser("~/.config/hf-netrc")) as fh:
+                for line in fh:
+                    f = line.split()
+                    if f and f[0] == "password":
+                        _HF = f[1]
+                        break
+        except Exception:
+            _HF = ""
+    return _HF or ""
+
+
+def get(url, as_json=True, timeout=20, bearer=None):
     headers = dict(UA)
-    if "api.github.com" in url and gh_token():
+    if bearer:
+        headers["Authorization"] = "Bearer " + bearer
+    elif "api.github.com" in url and gh_token():
         headers["Authorization"] = "Bearer " + gh_token()
     req = urllib.request.Request(url, headers=headers)
     try:
@@ -196,14 +221,26 @@ def estate_routes():
     A repository route under a namespace the estate holds is a different object from the login: the login
     `opensi` is held on both hosts, while `aevov/opensi` and `wpwakanda/opensi` are routes inside accounts this
     record's owner controls. Both reads are published because the second is what the designation is carried on.
+
+    Each Space route is asked twice, once without a credential and once with the owner's, because the two shapes
+    mean different things: the unauthenticated ask returns 401 whether or not a private Space sits there, while
+    the authenticated ask returns 404 for an absent route. A random slug under the same namespace is asked the
+    same way as the control that grades both shapes.
     """
     rows = []
     for repo in ("aevov/opensi", "aevov/open-si"):
         code, _ = get("https://api.github.com/repos/%s" % repo)
         rows.append({"host": "github.com", "route": repo, "http": code, "taken": code == 200})
+    control = "zz" + "".join(random.choice(string.ascii_lowercase + string.digits) for _ in range(9))
+    c_anon, _ = get("https://huggingface.co/api/spaces/wpwakanda/%s" % control)
+    c_auth = get("https://huggingface.co/api/spaces/wpwakanda/%s" % control, bearer=hf_token())[0] if hf_token() else None
+    rows.append({"host": "huggingface.co", "route": "spaces/wpwakanda/%s" % control, "http": c_anon,
+                 "auth_http": c_auth, "taken": c_auth == 200, "control": True})
     for space in ("wpwakanda/opensi", "WaAkanda/opensi", "wpwakanda/open-si"):
         code, _ = get("https://huggingface.co/api/spaces/%s" % space)
-        rows.append({"host": "huggingface.co", "route": "spaces/" + space, "http": code, "taken": code == 200})
+        auth = get("https://huggingface.co/api/spaces/%s" % space, bearer=hf_token())[0] if hf_token() else None
+        rows.append({"host": "huggingface.co", "route": "spaces/" + space, "http": code, "auth_http": auth,
+                     "taken": (auth == 200) if auth is not None else (code == 200), "control": False})
     return rows
 
 
@@ -235,13 +272,30 @@ ZENODO_ID = "19226112"
 ANNOUNCE_URL = "https://openai.com/index/navier-stokes-solution/"
 
 
+def ask(url, tries=3, as_json=True, pause=2):
+    """One read of a record the published row quotes, retried while the host answers 5xx or not at all.
+
+    The Zenodo records API returns 500 for a live record sometimes, and a single failed ask makes the build
+    refuse on a fact that is not about the record. The attempt count is published with the read, so a row that
+    needed three asks says so rather than looking like a clean one-shot answer.
+    """
+    code, body = 0, None
+    for i in range(tries):
+        code, body = get(url, as_json=as_json)
+        if code not in (0,) and code < 500:
+            return code, body, i + 1
+        time.sleep(pause)
+    return code, body, tries
+
+
 def zenodo_read(zen_id=ZENODO_ID):
-    code, d = get("https://zenodo.org/api/records/%s" % zen_id)
+    code, d, attempts = ask("https://zenodo.org/api/records/%s" % zen_id)
     d = d if isinstance(d, dict) else {}
     m = d.get("metadata") or {}
     files = [{"name": f.get("key"), "size": f.get("size"), "md5": f.get("checksum")}
              for f in (d.get("files") or [])]
-    return {"http": code, "doi": d.get("doi"), "title": " ".join((m.get("title") or "").split()),
+    return {"http": code, "attempts": attempts, "doi": d.get("doi"),
+            "title": " ".join((m.get("title") or "").split()),
             "published": m.get("publication_date"), "created": d.get("created"),
             "updated": d.get("updated"), "status": d.get("status"),
             "type": (m.get("resource_type") or {}).get("subtype"),

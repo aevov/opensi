@@ -68,12 +68,12 @@
  "dns_control": [
   {
    "a": [],
-   "label": "zz4m7l7fq7x.com",
+   "label": "zz5kze0jl3x.com",
    "resolved": false
   },
   {
    "a": [],
-   "label": "zzdinxkth6x.io",
+   "label": "zzq4lwzeemx.io",
    "resolved": false
   }
  ],
@@ -83,15 +83,15 @@
   "http": 200,
   "login": "aevov",
   "name": "aevov",
-  "repos": 95,
+  "repos": 96,
   "type": "User"
  },
  "estate_routes": [
   {
    "host": "github.com",
-   "http": 404,
+   "http": 200,
    "route": "aevov/opensi",
-   "taken": false
+   "taken": true
   },
   {
    "host": "github.com",
@@ -100,18 +100,32 @@
    "taken": false
   },
   {
+   "auth_http": 404,
+   "control": true,
+   "host": "huggingface.co",
+   "http": 401,
+   "route": "spaces/wpwakanda/zzwj7n97efs",
+   "taken": false
+  },
+  {
+   "auth_http": 404,
+   "control": false,
    "host": "huggingface.co",
    "http": 401,
    "route": "spaces/wpwakanda/opensi",
    "taken": false
   },
   {
+   "auth_http": 404,
+   "control": false,
    "host": "huggingface.co",
    "http": 401,
    "route": "spaces/WaAkanda/opensi",
    "taken": false
   },
   {
+   "auth_http": 404,
+   "control": false,
    "host": "huggingface.co",
    "http": 401,
    "route": "spaces/wpwakanda/open-si",
@@ -270,7 +284,7 @@
     "https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf",
     "https://github.com/openai/NavierStokesAndEuler"
    ],
-   "bytes": 407191,
+   "bytes": 406425,
    "date": "September 8, 2026",
    "date_iso": "2026-09-08",
    "http": 200,
@@ -284,6 +298,7 @@
    "url": "https://huggingface.co/spaces/wpwakanda/yang-mills-priority/resolve/main/README.md"
   },
   "zenodo": {
+   "attempts": 1,
    "created": "2026-03-25T21:17:31.652652+00:00",
    "creators": [
     "Afolabi, Babatope Jesse"
@@ -347,7 +362,7 @@
    "rdap": 0
   }
  ],
- "read_at": "2026-12-14T06:05:39Z",
+ "read_at": "2026-12-14T06:23:36Z",
  "resolver": {
   "hosts": [
    {
@@ -415,9 +430,9 @@
    "control": [],
    "delegated": true,
    "ns": [
-    "m.gtld-servers.net.",
-    "f.gtld-servers.net.",
-    "j.gtld-servers.net."
+    "e.gtld-servers.net.",
+    "d.gtld-servers.net.",
+    "g.gtld-servers.net."
    ],
    "tld": "com"
   },
@@ -425,9 +440,9 @@
    "control": [],
    "delegated": true,
    "ns": [
-    "v2n1.nic.ai.",
-    "v0n3.nic.ai.",
-    "v0n1.nic.ai."
+    "v2n0.nic.ai.",
+    "v0n1.nic.ai.",
+    "v0n3.nic.ai."
    ],
    "tld": "ai"
   }

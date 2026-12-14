@@ -197,12 +197,45 @@ def holders(inv):
     return {"gh": gh, "hf": hf, "dns": dns, "rdap": rdap, "root": root, "held": held, "free": free,
             "hf_held": [n for n, r in hf.items() if r["held"]],
             "routes": inv["estate_routes"],
-            "estate_free": [r["route"] for r in inv["estate_routes"] if not r["taken"]],
+            "estate_free": [r["route"] for r in inv["estate_routes"]
+                            if not r.get("control") and not r["taken"]],
             "resolving": [d for d, r in dns.items() if r["resolved"] and "." in d and not d.endswith(".q")],
             "unresolving": [d for d, r in dns.items() if not r["resolved"]],
             "controls_resolving": [d["label"] for d in inv["dns_control"] if d["resolved"]],
             "delegated": [t for t, r in root.items() if r["delegated"]],
             "not_delegated": [t for t, r in root.items() if not r["delegated"]]}
+
+
+def route_phrase(routes):
+    """The Space-route reads as published text, derived from the two asks rather than typed.
+
+    Returns the per-route phrase, the unauthenticated shape, the authenticated shape, and the control's phrase.
+    The build stops when the authenticated ask is missing, because without it the record would be stating that a
+    route is free on the strength of a response the Hub also gives for a private Space.
+    """
+    spaces = [r for r in routes if r["host"] != "github.com" and not r.get("control")]
+    control = [r for r in routes if r.get("control")]
+    if not spaces or not control:
+        sys.exit("the route inventory carries no Space rows or no control row, so the phrase naming which routes "
+                 "this designation is placed on has nothing to be derived from")
+    missing = [r["route"] for r in spaces + control if r.get("auth_http") in (None, 0, "")]
+    if missing:
+        sys.exit("no authenticated read for %s, and an unauthenticated 401 does not distinguish a free route "
+                 "from a private Space, so the record cannot state either way" % ", ".join(missing))
+    anon = sorted({str(r["http"]) for r in spaces})
+    auth = sorted({str(r["auth_http"]) for r in spaces})
+    held = [r["route"] for r in spaces if r["auth_http"] == 200]
+    if held:
+        sys.exit("%s answers the authenticated ask, so the designation is not placed there and the record would "
+                 "publish a route it does not hold" % ", ".join(held))
+    if control[0]["auth_http"] == 200:
+        sys.exit("the random slug answered 200 to the authenticated ask, so that read separates nothing and the "
+                 "route rows would rest on a control that fails")
+    phrase = ", ".join("%s asked without a credential %s, with the owner's %s"
+                       % (r["route"], r["http"], r["auth_http"]) for r in spaces)
+    ctrl = "%s answered %s unauthenticated and %s authenticated" % (
+        control[0]["route"], control[0]["http"], control[0]["auth_http"])
+    return phrase, " or ".join(anon), " or ".join(auth), ctrl
 
 
 README = """# Open SI
@@ -360,8 +393,13 @@ would use were read at the same moment: @GHROUTES@.
 
 The control ask was a random profile path at the same moment and returned @HFCTRL@, which is what a free login
 returns. `huggingface.co/OpenSI` serves @HFMODELS@ model repositories, named @HFMODELNAMES@. The Space routes
-this estate would use returned @HFSPACEROUTES@, which is the response for a route that does not serve a public
-Space, so those routes are the ones the designation is placed on.
+this estate would use returned @HFSPACEROUTES@. The two shapes are read together because they mean different
+things: asked without a credential the Hub answers @HFANON@ for a route that serves nothing public and for a
+private Space alike, so that read alone cannot say a route is free, while asked with the owner's credential the
+same route answers @HFAUTH@, which is what a route with no object behind it answers. The control ask used a
+random slug under the same namespace: @HFCTRLROUTE@, so the authenticated read distinguishes the two shapes rather
+than reporting a permission error for every route. The routes the designation is placed on are therefore read as
+absent, not inferred from a refusal.
 
 ## Domain labels
 
@@ -622,12 +660,12 @@ read disagree.
 | Naming specification | commit `@QNSPIN@` | `git show` over aevov/qns-specification | The register, resolve and extension route lines cited in README.md |
 | Resolver reachability | @READAT@ | `inventory.py` | Whether the naming route is stated as live. On this read it is stated as specified and not reached |
 | Laws card | @READAT@ | HTTP read of the Space's card bytes | The @LAWSBYTES@ bytes and the digest quoted for the six governance sentences |
-| Positioning | @READAT@ | `inventory.py` | The two dated artefact rows and the bound sentence in POSITION.md |
+| Positioning | @READAT@ | `inventory.py` | The two dated artefact rows and the bound sentence in POSITION.md. The deposit read took @ZASKS@ |
 
 | Route | Read on this date | Result of the read |
 |---|---|---|
 | @GHROUTES@ | @READAT@ | the repository routes this designation is placed on |
-| @HFSPACEROUTES@ | @READAT@ | the Space routes this designation is placed on |
+| The three Space routes, each asked twice | @READAT@ | the routes this designation is placed on, beside the random-slug control that separates a free route from a private one |
 
 ## What moves when a read is re-taken
 
@@ -753,7 +791,10 @@ def main():
         "GHOPENSIREPOS": ", ".join(h["gh"]["opensi"].get("repo_names") or []),
         "GHROUTES": ", ".join("%s (%s)" % (r["route"], "held" if r["taken"] else "not served")
                               for r in h["routes"] if r["host"] == "github.com"),
-        "HFSPACEROUTES": ", ".join("%s %s" % (r["route"], r["http"]) for r in h["routes"] if r["host"] != "github.com"),
+        "HFSPACEROUTES": route_phrase(h["routes"])[0],
+        "HFANON": route_phrase(h["routes"])[1],
+        "HFAUTH": route_phrase(h["routes"])[2],
+        "HFCTRLROUTE": route_phrase(h["routes"])[3],
         "HFCTRL": [r["control_http"] for r in h["hf"].values()][0],
         "HFMODELS": h["hf"]["opensi"]["models_count"],
         "HFMODELNAMES": ", ".join(h["hf"]["opensi"]["models_ids"]),
@@ -762,7 +803,7 @@ def main():
     }
     pos = inv.get("position") or {}
     zen, ann, ym = pos.get("zenodo") or {}, pos.get("announcement") or {}, pos.get("estate_bound") or {}
-    for label, row, need in (("Zenodo records API", zen, ("doi", "title", "published", "created", "files")),
+    for label, row, need in (("Zenodo records API", zen, ("doi", "title", "published", "created", "files", "attempts")),
                              ("the announcement page", ann, ("date", "date_iso", "lead", "artefacts", "url")),
                              ("the estate's priority card", ym, ("sentence", "bytes"))):
         missing = [k for k in need if not row.get(k)]
@@ -772,7 +813,8 @@ def main():
     zfile = zen["files"][0]
     gap = months_between(ann["date_iso"], zen["published"])
     pm = {"NAME": NAME, "REPO": REPO_ID, "CONDS": th["conditions"], "NOTGRADED": th["not_graded"],
-          "ZDOI": zen["doi"], "ZPUB": zen["published"], "ZCREATED": zen["created"], "ZTITLE": zen["title"],
+          "ZDOI": zen["doi"], "ZASKS": "%d ask%s" % (zen["attempts"], "" if zen["attempts"] == 1 else "s"),
+          "ZPUB": zen["published"], "ZCREATED": zen["created"], "ZTITLE": zen["title"],
           "ZFILE": zfile["name"], "ZSIZE": "{:,}".format(int(zfile["size"])),
           "ZMD5": str(zfile["md5"]).replace("md5:", ""), "ZTYPE": zen.get("type") or "record",
           "ZSTATUS": zen.get("status") or "unknown",
@@ -785,7 +827,7 @@ def main():
     out_position = fill(POSITION, pm)
     sm = dict(im)
     sm.update(rm)
-    sm.update({"DESISO": DESIGNATED_ISO})
+    sm.update({"DESISO": DESIGNATED_ISO, "ZASKS": pm["ZASKS"]})
     out_status = fill(STATUS, sm)
     for fname, body in (("README.md", out_readme), ("NAME-INVENTORY.md", out_inventory),
                         ("POSITION.md", out_position), ("STATUS.md", out_status)):

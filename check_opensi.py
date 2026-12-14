@@ -172,6 +172,25 @@ def anchor_cells():
     report("github-holders", rows in rflat, "%d distinct GitHub logins held; README prints %r"
            % (held, rows))
 
+    # The Space-route row must publish both shapes, as the inventory read them.
+    ctrl = [r for r in inv["estate_routes"] if r.get("control")][0]
+    want = "%s answered %s unauthenticated and %s authenticated" % (
+        ctrl["route"], ctrl["http"], ctrl["auth_http"])
+    spaces = [r for r in inv["estate_routes"] if r["host"] != "github.com" and not r.get("control")]
+    ifl = flat(invmd)
+    shapes = all(("%s asked without a credential %s, with the owner's %s" % (r["route"], r["http"],
+                    r["auth_http"])) in ifl for r in spaces)
+    report("route-reads", want in ifl and shapes,
+           "%d Space routes and the control read published in NAME-INVENTORY.md: %s"
+           % (len(spaces), shapes and (want in ifl)))
+
+    # STATUS.md must publish the ask count the Zenodo read recorded, not a typed one.
+    asks = "%d ask%s" % (inv["position"]["zenodo"]["attempts"],
+                         "" if inv["position"]["zenodo"]["attempts"] == 1 else "s")
+    carried = asks in flat(read("STATUS.md"))
+    report("zenodo-asks", carried,
+           "the deposit read took %s; STATUS.md carries that figure: %s" % (asks, carried))
+
     # POSITION.md must quote the announcement lead as an exact substring of the fetched page.
     lead = inv["position"]["announcement"]["lead"]
     report("position-quote", lead in pflat,
@@ -194,6 +213,14 @@ def mutation_cells():
         ("no-zenodo-doi", lambda d: d["position"]["zenodo"].update(doi="")),
         ("no-resolver-read", lambda d: d.pop("resolver")),
         ("all-domains-freed", lambda d: [x.update(resolved=False, addrs=[]) for x in d["dns"]]),
+        ("no-auth-route-read", lambda d: [r.update(auth_http=None) for r in d["estate_routes"]
+                                          if r["host"] != "github.com"]),
+        ("route-held", lambda d: [r.update(auth_http=200) for r in d["estate_routes"]
+                                  if r["route"] == "spaces/wpwakanda/opensi"]),
+        ("control-answered", lambda d: [r.update(auth_http=200) for r in d["estate_routes"]
+                                        if r.get("control")]),
+        ("no-control-route", lambda d: d.__setitem__(
+            "estate_routes", [r for r in d["estate_routes"] if not r.get("control")])),
     ]
     try:
         for name, edit in cells:
