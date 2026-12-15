@@ -14,9 +14,12 @@ manifests them, `aevov/qns-specification` at its tip, and the published laws-of-
 from git are converted from the commit's epoch through `gmtime`, because this host's local day is eight hours
 behind UTC and a short git date would print the previous day for a commit made after 16:00 Z.
 
-An unfilled `@TOKEN@` in either template stops the build, as does an inventory older than the record's own
-date, so a republish after a holder changes their account carries the new state rather than restating the old.
+An unfilled `@TOKEN@` in either template stops the build, as does an inventory read stamped before the
+designation or older than `READ_FRESH_DAYS`, so a republish after a holder changes their account carries the new
+state rather than restating the old.
 """
+import collections
+import datetime
 import hashlib
 import unicodedata
 
@@ -40,9 +43,40 @@ NAME = "Open SI"
 HANDLE = "opensi"
 DESIGNATED_ISO = "2026-12-14"
 DESIGNATED_LONG = "14 December 2026"
+# The designation day is frozen: the owner directed the name on 14 December 2026, and every surface in the estate
+# prints that day, so a later build cannot move it. The reads behind the holder table and the placement register are
+# not frozen: they describe the name system on the day `inventory.py` ran, and the estate publishes across several
+# days. `main()` therefore bounds a read by two separate tests rather than by equality with the designation day: a
+# read stamped before the designation cannot describe it, and a read older than this window would be republished as
+# a current count. `check_opensi.py` grades both bounds at their edges.
+READ_FRESH_DAYS = 1
 REPO_ID = "aevov/opensi"
 SPACE_ID = "wpwakanda/opensi"
 SPACE_HOST = "https://wpwakanda-opensi.static.hf.space"
+
+
+def read_age(label, stamp, today):
+    """Refuse a read that predates the designation or is older than the window this record publishes on.
+
+    The two dates play different roles, so one equality test cannot grade both. `DESIGNATED_ISO` is the day the
+    owner directed the name: it is a published fact and no later build moves it. A read stamp moves with every run
+    of `inventory.py`, because the holder table and the placement register describe the name system on the day the
+    instrument asked. This function therefore refuses a read from before the designation, a read stamped after this
+    build, and a read older than `READ_FRESH_DAYS`, and `check_opensi.py` fires a row at each of those three.
+    """
+    day = stamp[:10]
+    if day < DESIGNATED_ISO:
+        sys.exit("the %s was read %s, before the designation date %s, so its rows would describe the name system "
+                 "as it stood before the name was directed" % (label, day, DESIGNATED_ISO))
+    if day > today:
+        sys.exit("the %s is stamped %s, later than this build's UTC date %s, so no run of inventory.py on this "
+                 "machine wrote it" % (label, day, today))
+    age = (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(day)).days
+    if age > READ_FRESH_DAYS:
+        sys.exit("the %s was read %s, %d day%s before this build on %s, past the %d-day window: re-run "
+                 "inventory.py so the published rows describe the name system at this build rather than at that "
+                 "read" % (label, day, age, "" if age == 1 else "s", today, READ_FRESH_DAYS))
+    return age
 
 
 def git(repo_dir, *args):
@@ -875,8 +909,14 @@ read disagree.
 
 ## What moves when a read is re-taken
 
-Re-running `inventory.py` changes `read_at`, and the generator refuses a build whose `read_at` is not the
-designation date @DESISO@, so a later reader re-reads rather than republishes stale rows. A third party may
+Re-running `inventory.py` changes `read_at`. The designation day @DESISO@ stays fixed, because the owner
+directed the name on that day and every surface in the estate prints it; the read stamps do not, because the
+holder table and the placement register describe the name system as it stood when they were fetched. So
+`make_record.py` refuses a build on three tests of each stamp, for the inventory read and the register read
+separately. A stamp whose day is earlier than @DESISO@ describes a period before the name was directed. A stamp
+whose day is later than the build's own UTC date was not written by any run of `inventory.py` on this machine.
+A stamp older than @READFRESH@ day at the moment of the build reports a count the estate has since moved past,
+and the repair is a fresh read rather than an edit to the printed number. A third party may
 register, rename or republish a holder at any time; the rows above state what was returned on the date
 named beside them.
 """
@@ -983,9 +1023,8 @@ def main():
         sys.exit("no name inventory at %s: run inventory.py first" % INV)
     inv = json.load(open(INV))
     read_at = inv["read_at"]
-    if read_at[:10] != DESIGNATED_ISO:
-        sys.exit("the name inventory was read %s, which is not this record's date %s: re-run inventory.py so "
-                 "the holder table describes the name system today" % (read_at[:10], DESIGNATED_ISO))
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    read_age("name inventory", read_at, today)
     th, pp, qn, lw = read_thermics(), read_papers(), read_qns(), read_laws()
     h = holders(inv)
     if not h["resolving"]:
@@ -1052,6 +1091,9 @@ def main():
     if unlisted:
         sys.exit("the owner's Space listing carries %s with no row in the register, so the published totals would "
                  "state a coverage the read did not establish" % ", ".join(unlisted))
+    # The register's rows are the fetches this one stamp records, so it carries its own age bound: a build whose
+    # top-level read is fresh and whose map read is old would print counts no run took.
+    read_age("placement register read", em["read_at"], today)
     # The census section prints a zero as its headline figure, so every number in it is read here rather than
     # carried from the dossier's prose. A grid that is not full, or a condition list that disagrees with the
     # thermics record, would make the count a sentence about some other set of cells.
@@ -1223,6 +1265,7 @@ def main():
     sm = dict(im)
     sm.update(rm)
     sm.update({"DESISO": DESIGNATED_ISO, "ZASKS": pm["ZASKS"], "MAPREAD": em["read_at"],
+               "READFRESH": READ_FRESH_DAYS,
                "MAPTOTAL": mc["total"], "MAPCARRY": mc["carry"], "MAPZERO": mc["zero"]})
     out_status = fill(STATUS, sm)
     for fname, body in (("README.md", out_readme), ("NAME-INVENTORY.md", out_inventory),

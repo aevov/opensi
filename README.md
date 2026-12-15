@@ -13,12 +13,12 @@ capability is claimed.
 
 SI is used here in the sense the estate's own papers define, not in the general sense of a system's
 intelligence. The definition is published in two places inside `aevov/auf-papers`, read at commit
-`d85bfab`:
+`dfd9031`:
 
 | Paper | Definition | Bytes at the bundle's manifest row | SHA-256 | Manifested in |
 |---|---|---|---|---|
-| [Embodied_Thermodynamic_Organism.pdf](https://github.com/aevov/auf-papers/blob/d85bfab/Embodied_Thermodynamic_Organism.pdf) | §4.3 Spatial Intelligence as Robotic Requirement: the capacity to maintain coherent sovereign cognition across every spatial layer the physical system occupies and generates | 173,298 | `7a99fe0a2f4c07078a1349320335f03d7ef6f28560c0437978412f12d58b8540` | `bdaa4c5` 2026-06-04 |
-| [LBM_Definition_Declaration.pdf](https://github.com/aevov/auf-papers/blob/d85bfab/LBM_Definition_Declaration.pdf) | Spatial Intelligence in the AUF framework is the capacity of a distributed biological-computational substrate to maintain coherent sovereign cognition not just neurally but across every spatial layer the body occupies and generates, stated for the cranial neural field, the enteric neural field, the somatic interoceptive field, and the full-body electromagnetic field | 679,941 | `47cb7ba790351a1abb244a0de0b08b53510c7a13c825cea5af964a3f6157f694` | `bdaa4c5` 2026-06-04 |
+| [Embodied_Thermodynamic_Organism.pdf](https://github.com/aevov/auf-papers/blob/dfd9031/Embodied_Thermodynamic_Organism.pdf) | §4.3 Spatial Intelligence as Robotic Requirement: the capacity to maintain coherent sovereign cognition across every spatial layer the physical system occupies and generates | 173,298 | `7a99fe0a2f4c07078a1349320335f03d7ef6f28560c0437978412f12d58b8540` | `bdaa4c5` 2026-06-04 |
+| [LBM_Definition_Declaration.pdf](https://github.com/aevov/auf-papers/blob/dfd9031/LBM_Definition_Declaration.pdf) | Spatial Intelligence in the AUF framework is the capacity of a distributed biological-computational substrate to maintain coherent sovereign cognition not just neurally but across every spatial layer the body occupies and generates, stated for the cranial neural field, the enteric neural field, the somatic interoceptive field, and the full-body electromagnetic field | 679,941 | `47cb7ba790351a1abb244a0de0b08b53510c7a13c825cea5af964a3f6157f694` | `bdaa4c5` 2026-06-04 |
 
 The papers carry their own bound, and it is reproduced here as the PDF reads: "Spatial Intelligence
 as defined here is a theoretical requirement derived from the biological template and the AUF
@@ -32,7 +32,7 @@ to this estate. The holders of the same string on other hosts are listed with th
 ## The conditions the designation attaches to
 
 The physical conditions are published as their own record at
-[aevov/thermics](https://github.com/aevov/thermics), read at commit `32ae9f2f531d` (2026-12-14), in
+[aevov/thermics](https://github.com/aevov/thermics), read at commit `b5787a8498ec` (2026-12-14), in
 `CONDITIONS.md`, whose bytes at that commit hash to sha256 prefix `ba9b2f199aa7ac6a99da7744` over
 33,232. That record states 8 conditions in two groups:
 
@@ -52,7 +52,7 @@ of the definitional group are labelled `declared`. The bands it publishes put se
 < 0.85 and sapience at R ≥ 0.85, and the governance statements those bands come from are published
 as six sentences at
 [spaces/wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience),
-read as 17,558 bytes hashing to the sha256 prefix `af4b82099a24021d614631e6`.
+read as 18,487 bytes hashing to the sha256 prefix `a6afd19d9065094bceba917c`.
 
 The consequence for a name is the reason this repository exists. A designation that runs on physical
 conditions is either satisfied by a substrate or it is not, and the record says which of its
@@ -117,7 +117,7 @@ either host where a platform account would normally sit: `github.com/opensi` and
 `huggingface.co/OpenSI` belong to other accounts, as the inventory records with the date of each
 read. The name this estate publishes it under resolves through Quantum Name Service, the naming
 layer specified in [aevov/qns-specification](https://github.com/aevov/qns-specification) at commit
-`27c686a` (2026-12-14, 12 commits since 2026-01-17):
+`0b9cf33` (2026-12-14, 13 commits since 2026-01-17):
 
 - `opensi.q` and `opensi.quantum` are the QNS forms of the name. The specification publishes its
   register and resolve routes at `README.md:26` and `README.md:34`, read at the commit above.
@@ -148,7 +148,7 @@ to satisfy. Neither is an argument about a third party's use of a word.
 | The conditions record | [aevov/thermics](https://github.com/aevov/thermics) | The 8 conditions, with the status of each |
 | The naming layer | [aevov/qns-specification](https://github.com/aevov/qns-specification) | The `.q` and `.quantum` resolution protocol |
 | The definition's source papers | [aevov/auf-papers](https://github.com/aevov/auf-papers) | The two PDFs quoted above, with their manifest digests |
-| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The 50 surfaces this estate publishes, 50 of them carrying the name at the read of 2026-12-14T13:01:11Z |
+| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The 51 surfaces this estate publishes, 51 of them carrying the name at the read of 2026-12-15T04:23:48Z |
 
 ## What this record does not claim
 
@@ -194,4 +194,4 @@ and edits the inventory in memory to show the build refuses a wrong read. `--liv
 re-runs `inventory.py` and reports which rows moved.
 
 Recorded by Babatope Afolabi, WPWakanda LLC d/b/a Aevov Corporation. Designated 14 December 2026.
-The holder reads in the inventory were taken 2026-12-14T12:59:02Z.
+The holder reads in the inventory were taken 2026-12-15T04:21:50Z.

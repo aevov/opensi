@@ -17,11 +17,19 @@ The condition census is graded from the dossier's bytes. `census_cells()` reads
 `ART`, `COND` and `SUMMARY` lines in its fenced block, and requires README.md and DESIGNATION.md to print the
 recount. DESIGNATION.md is written by hand, so that is the cell which notices a stale typed figure.
 
+The age bounds on a read are graded by `read_age_cells()`. The generator freezes the designation day and bounds
+each read stamp against it, against the build's own UTC date and against a published freshness window, so the cell
+calls `make_record.read_age` at the edge of each bound with dates derived from that module's own constants, and
+requires STATUS.md to state the bounds it enforces. Two of the three bounds cannot be reached through a full build
+on every day (a stamp old enough to fall outside the window can also fall before the designation), which is why the
+boundary is read directly rather than only through `build()`.
+
     python3 check_opensi.py            # form, drift, anchor, register, census, mutation and sensitivity cells
     python3 check_opensi.py --live     # also re-run inventory.py and report which rows moved
     python3 check_opensi.py --live-map # also refetch every route the register prints
 """
 
+import datetime
 import hashlib
 import os
 import re
@@ -404,6 +412,41 @@ def _map(d):
     return em
 
 
+def _alt_stamp(stamp):
+    """A second clock reading on the stamp's own day, guaranteed to differ from the value it replaces.
+
+    The register's age bound means a sensitivity edit has to stay inside the published window, so this moves the
+    time of day rather than the day. The day bounds are graded by `read_age_cells` and the refusal rows.
+    """
+    return stamp[:11] + ("04:05:06Z" if stamp[11:] != "04:05:06Z" else "03:04:05Z")
+
+
+def _day(iso, days):
+    """One date read off another, so no cell pins a calendar day the instrument could move."""
+    return (datetime.date.fromisoformat(iso) + datetime.timedelta(days=days)).isoformat()
+
+
+def _today():
+    return time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def _set_window(tree, days):
+    """Rewrite the freshness window in the copied generator so the age bound is reachable on any build date.
+
+    A stamp old enough to sit outside a one-day window also sits before the designation during the first days after
+    it, so editing the read alone reaches the other bound and this row would report a refusal it did not grade.
+    Editing the window in the throwaway copy keeps the committed record untouched and still runs the guard in the
+    build path, which is where a stale read would otherwise reach a reader.
+    """
+    path = os.path.join(tree, "make_record.py")
+    src = open(path, encoding="utf-8").read()
+    new, hits = re.subn(r"^READ_FRESH_DAYS = \d+$", "READ_FRESH_DAYS = %d" % days, src, count=1, flags=re.M)
+    if hits != 1:
+        raise LookupError("the copied generator carries no READ_FRESH_DAYS line to edit")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(new)
+
+
 def _row_with(d, field, value, kind=None):
     for r in sorted(_map(d)["rows"], key=lambda x: x["route"]):
         if r.get(field) == value and (kind is None or r["kind"] == kind):
@@ -583,12 +626,92 @@ def census_cells():
            else "quotation with no matching row in the block: %s" % (stray or "none harvested"))
 
 
+def read_age_cells():
+    """Grade each bound on a read stamp at its edge, in the function and in the build.
+
+    The dates come from `make_record`'s own constants: the frozen designation day and the published freshness
+    window. A row here therefore moves when either constant moves, instead of passing against a day the
+    instrument no longer uses.
+    """
+    sys.path.insert(0, HERE)
+    import json
+    import make_record as mr
+    des, fresh = mr.DESIGNATED_ISO, mr.READ_FRESH_DAYS
+
+    for name, stamp, today in (
+            ("read-before-designation", _day(des, -1), des),
+            ("read-stale-beyond-window", des, _day(des, fresh + 1)),
+            ("read-stamped-after-build", _day(des, 1), des)):
+        try:
+            age = mr.read_age("name inventory", stamp, today)
+        except SystemExit as exc:
+            report("refuses:" + name, True, "stamp %s against build %s: %s"
+                   % (stamp, today, str(exc).strip()[:112]))
+            continue
+        report("refuses:" + name, False,
+               "the bound returned %s for stamp %s against build %s, so a record could publish that read"
+               % (age, stamp, today))
+
+    for name, stamp, today in (
+            ("read-on-build-day", des, des),
+            ("read-at-window-edge", des, _day(des, fresh))):
+        try:
+            age = mr.read_age("name inventory", stamp, today)
+        except SystemExit as exc:
+            report("accepts:" + name, False, "refused a read inside the window: %s" % str(exc).strip()[:112])
+            continue
+        report("accepts:" + name, True, "stamp %s against build %s reads as %d day(s) old against a window of %d"
+               % (stamp, today, age, fresh))
+
+    tree = temp_tree()
+    base = open(os.path.join(HERE, "name-inventory.json"), encoding="utf-8").read()
+    try:
+        _set_window(tree, 0)
+        for name, edit, needle in (
+                ("build-stale-inventory-read", lambda d: d.__setitem__("read_at", _day(_today(), -1) + "T12:00:00Z"),
+                 "before this build on"),
+                ("build-stale-register-read", lambda d: _map(d).update(read_at=_day(_today(), -1) + "T12:00:00Z"),
+                 "before this build on"),
+                ("build-same-day-read", lambda d: d.__setitem__("read_at", _today() + "T00:00:01Z"), None)):
+            inv = json.loads(base)
+            edit(inv)
+            rc, out = build(tree, json.dumps(inv))
+            last = out.strip().splitlines()[-1][:120] if out.strip() else "no output"
+            if needle is None:
+                report("builds:" + name, rc == 0, "rc %d with a 0-day window: %s" % (rc, last))
+                continue
+            report("refuses:" + name, rc != 0 and needle in out,
+                   "rc %d: %s" % (rc, last) if rc != 0 and needle in out
+                   else "the build did not refuse on the window bound (rc %d): %s" % (rc, last))
+    finally:
+        shutil.rmtree(tree, ignore_errors=True)
+
+    sf = flat(read("STATUS.md"))
+    for name, needle in (
+            ("status:freeze-designation-day", "The designation day %s stays fixed" % des),
+            ("status:before-bound", "earlier than %s describes a period before the name was directed" % des),
+            ("status:after-bound", "later than the build's own UTC date"),
+            ("status:window-bound", "older than %d day" % fresh)):
+        report(name, needle in sf,
+               "STATUS.md carries the bound in its own words" if needle in sf
+               else "STATUS.md does not state the bound %r that the build enforces" % needle)
+
+
 def mutation_cells():
     import json
+    sys.path.insert(0, HERE)
+    import make_record as mr
     tree = temp_tree()
     base = open(os.path.join(HERE, "name-inventory.json"), encoding="utf-8").read()
     cells = [
-        ("stale-read-date", lambda d: d.__setitem__("read_at", "2026-01-01T00:00:00Z")),
+        # Each of these three names the refusal it expects, since a build that stops for an unrelated reason would
+        # otherwise look like the date bound working.
+        ("read-before-designation", lambda d: d.__setitem__(
+            "read_at", _day(mr.DESIGNATED_ISO, -1) + "T12:00:00Z"), "before the designation date"),
+        ("read-stamped-after-build", lambda d: d.__setitem__(
+            "read_at", _day(_today(), 2) + "T12:00:00Z"), "later than this build"),
+        ("map-read-before-designation", lambda d: _map(d).update(
+            read_at=_day(mr.DESIGNATED_ISO, -1) + "T12:00:00Z"), "placement register read"),
         ("no-estate-account", lambda d: d["estate_account"].update(created="", display="")),
         ("no-quoted-title", lambda d: [t.update(title="") for t in d["served_titles"]
                                        if t["domain"] == "opensi.net"]),
@@ -630,7 +753,8 @@ def mutation_cells():
         ("census-pin-blank", lambda d: _census(d).update(short="")),
     ]
     try:
-        for name, edit in cells:
+        for cell in cells:
+            name, edit, needle = cell[0], cell[1], (cell[2] if len(cell) > 2 else None)
             inv = json.loads(base)
             try:
                 edit(inv)
@@ -638,9 +762,12 @@ def mutation_cells():
                 report("refuses:" + name, False, "%s" % exc)
                 continue
             rc, out = build(tree, json.dumps(inv))
-            report("refuses:" + name, rc != 0,
-                   "rc %d, %s" % (rc, out.strip().splitlines()[-1][:130]) if rc != 0
-                   else "the build completed, so the published row would survive a missing read")
+            ok = rc != 0 and (needle is None or needle in out)
+            detail = out.strip().splitlines()[-1][:130] if out.strip() else "no output"
+            report("refuses:" + name, ok,
+                   "rc %d, %s" % (rc, detail) if ok
+                   else "rc %d, %s: the build did not stop for the stated reason" % (rc, detail)
+                   if rc != 0 else "the build completed, so the published row would survive a missing read")
     finally:
         shutil.rmtree(tree, ignore_errors=True)
 
@@ -675,7 +802,7 @@ def sensitivity_cells():
         ("map-served-hit-moved", lambda d: _row_at(d, "Space").update(served_hits=0)),
         ("map-card-bytes-moved", lambda d: _row_at(d).update(card_bytes=999999)),
         ("map-index-bytes-moved", lambda d: _map(d).update(index_bytes=_map(d)["index_bytes"] + 7)),
-        ("map-read-date-moved", lambda d: _map(d).update(read_at="2026-01-02T03:04:05Z")),
+        ("map-read-date-moved", lambda d: _map(d).update(read_at=_alt_stamp(_map(d)["read_at"]))),
         ("map-github-row-dropped", lambda d: _drop_row(
             d, lambda em: sorted(r["route"] for r in em["rows"] if r["kind"] == "GitHub record")[0])),
         # One record's branch renamed: the Branch column and the by-branch sentence both have to move.
@@ -754,6 +881,7 @@ def main():
     anchor_cells()
     map_cells()
     census_cells()
+    read_age_cells()
     mutation_cells()
     sensitivity_cells()
     if "--live" in sys.argv:
