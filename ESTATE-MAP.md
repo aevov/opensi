@@ -2,7 +2,7 @@
 
 This file is a register of placement. It states which surfaces this estate publishes carry the name
 Open SI, and how many times each carries it. Every row is read: `inventory.py` fetched the bytes of
-each route on 2026-12-15T04:23:48Z and counted the term in them, and `make_record.py` wrote the
+each route on 2026-12-15T14:39:16Z and counted the term in them, and `make_record.py` wrote the
 tables below from those rows.
 
 No row is at zero on this read. A read that produced one would publish that row: a placement
@@ -32,7 +32,7 @@ register that lists only the placements states something untrue about its own co
   minutes after both were pushed, which would register a placement published hours earlier as
   absent, and one typed branch answers 404 wherever the default has another name.
 - Two controls travel with the tables. A route assembled at random under the same namespace,
-  `spaces/wpwakanda/zz3bx2j5hxqx`, answered 401, which is the shape that separates a surface with
+  `spaces/wpwakanda/zzk0v95h901x`, answered 401, which is the shape that separates a surface with
   nothing behind it from a surface that carries the name zero times. This record's own card,
   `aevov/opensi`, counted 30 occurrences; a counter reporting zero there is a broken counter rather
   than an absent placement, and the build stops on it.
@@ -43,44 +43,44 @@ register that lists only the placements states something untrue about its own co
 
 | Surface | Card | Index page | Served page | Card bytes |
 |---|---|---|---|---|
-| [wpwakanda/aevcoin](https://huggingface.co/spaces/wpwakanda/aevcoin) | 10 | 2 | 2 | 16,751 |
-| [wpwakanda/aevov-site](https://huggingface.co/spaces/wpwakanda/aevov-site) | 11 | 33 | 33 | 15,233 |
-| [wpwakanda/auf-library](https://huggingface.co/spaces/wpwakanda/auf-library) | 12 | 27 | 27 | 19,835 |
+| [wpwakanda/aevcoin](https://huggingface.co/spaces/wpwakanda/aevcoin) | 10 | 2 | 2 | 16,821 |
+| [wpwakanda/aevov-site](https://huggingface.co/spaces/wpwakanda/aevov-site) | 11 | 33 | 33 | 15,249 |
+| [wpwakanda/auf-library](https://huggingface.co/spaces/wpwakanda/auf-library) | 12 | 27 | 27 | 19,951 |
 | [wpwakanda/base20-agi-asi](https://huggingface.co/spaces/wpwakanda/base20-agi-asi) | 6 | 5 | 5 | 27,880 |
-| [wpwakanda/brax3-showcase](https://huggingface.co/spaces/wpwakanda/brax3-showcase) | 13 | 9 | 9 | 8,231 |
-| [wpwakanda/isomorphic-computing](https://huggingface.co/spaces/wpwakanda/isomorphic-computing) | 10 | 14 | 14 | 16,525 |
-| [wpwakanda/large-brain-model](https://huggingface.co/spaces/wpwakanda/large-brain-model) | 11 | 2 | 2 | 15,457 |
-| [wpwakanda/lattice-cryptography](https://huggingface.co/spaces/wpwakanda/lattice-cryptography) | 10 | 15 | 15 | 16,555 |
-| [wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience) | 10 | 11 | 11 | 18,487 |
-| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 26 | 43 | 46 | 5,875 |
-| [wpwakanda/philosophy-of-intelligence](https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence) | 11 | 24 | 24 | 16,989 |
-| [wpwakanda/qns](https://huggingface.co/spaces/wpwakanda/qns) | 10 | 9 | 9 | 11,978 |
-| [wpwakanda/quantum-internet](https://huggingface.co/spaces/wpwakanda/quantum-internet) | 10 | 9 | 9 | 9,462 |
-| [wpwakanda/quantum-typesafety](https://huggingface.co/spaces/wpwakanda/quantum-typesafety) | 10 | 7 | 7 | 13,507 |
-| [wpwakanda/quantum-web](https://huggingface.co/spaces/wpwakanda/quantum-web) | 10 | 9 | 9 | 10,291 |
+| [wpwakanda/brax3-showcase](https://huggingface.co/spaces/wpwakanda/brax3-showcase) | 13 | 9 | 9 | 9,959 |
+| [wpwakanda/isomorphic-computing](https://huggingface.co/spaces/wpwakanda/isomorphic-computing) | 10 | 14 | 14 | 16,608 |
+| [wpwakanda/large-brain-model](https://huggingface.co/spaces/wpwakanda/large-brain-model) | 11 | 2 | 2 | 15,510 |
+| [wpwakanda/lattice-cryptography](https://huggingface.co/spaces/wpwakanda/lattice-cryptography) | 10 | 15 | 15 | 16,655 |
+| [wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience) | 10 | 11 | 11 | 18,524 |
+| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 26 | 43 | 46 | 5,872 |
+| [wpwakanda/philosophy-of-intelligence](https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence) | 11 | 24 | 24 | 17,072 |
+| [wpwakanda/qns](https://huggingface.co/spaces/wpwakanda/qns) | 10 | 9 | 9 | 12,061 |
+| [wpwakanda/quantum-internet](https://huggingface.co/spaces/wpwakanda/quantum-internet) | 10 | 9 | 9 | 9,545 |
+| [wpwakanda/quantum-typesafety](https://huggingface.co/spaces/wpwakanda/quantum-typesafety) | 10 | 7 | 7 | 13,560 |
+| [wpwakanda/quantum-web](https://huggingface.co/spaces/wpwakanda/quantum-web) | 10 | 9 | 9 | 10,374 |
 | [wpwakanda/thermics](https://huggingface.co/spaces/wpwakanda/thermics) | 2 | 19 | 19 | 13,631 |
-| [wpwakanda/universal-brain-model-library](https://huggingface.co/spaces/wpwakanda/universal-brain-model-library) | 11 | 8 | 8 | 10,753 |
-| [wpwakanda/yang-mills-priority](https://huggingface.co/spaces/wpwakanda/yang-mills-priority) | 8 | 19 | 19 | 8,049 |
+| [wpwakanda/universal-brain-model-library](https://huggingface.co/spaces/wpwakanda/universal-brain-model-library) | 11 | 8 | 8 | 10,836 |
+| [wpwakanda/yang-mills-priority](https://huggingface.co/spaces/wpwakanda/yang-mills-priority) | 8 | 19 | 19 | 8,102 |
 
 ## GitHub records
 
 | Surface | Branch | Card | Card bytes |
 |---|---|---|---|
 | [aevcoin](https://github.com/aevov/aevcoin) | main | 12 | 10,222 |
-| [Aevov-Web3](https://github.com/aevov/Aevov-Web3) | main | 16 | 31,127 |
+| [Aevov-Web3](https://github.com/aevov/Aevov-Web3) | main | 16 | 31,169 |
 | [Afolabi-LBM-170B-Lattice](https://github.com/aevov/Afolabi-LBM-170B-Lattice) | main | 15 | 18,192 |
 | [Afolabi-LBM-170Q-Lattice](https://github.com/aevov/Afolabi-LBM-170Q-Lattice) | main | 16 | 9,178 |
 | [Afolabi-LBM-170Qi-Lattice](https://github.com/aevov/Afolabi-LBM-170Qi-Lattice) | main | 16 | 9,255 |
 | [Afolabi-LBM-170S-Lattice](https://github.com/aevov/Afolabi-LBM-170S-Lattice) | main | 16 | 9,303 |
 | [Afolabi-LBM-170T-Lattice](https://github.com/aevov/Afolabi-LBM-170T-Lattice) | main | 16 | 12,103 |
 | [APLO](https://github.com/aevov/APLO) | main | 16 | 15,777 |
-| [auf-papers](https://github.com/aevov/auf-papers) | master | 17 | 37,999 |
+| [auf-papers](https://github.com/aevov/auf-papers) | master | 17 | 38,132 |
 | [cr8os-brax3-showcase](https://github.com/aevov/cr8os-brax3-showcase) | main | 16 | 5,636 |
 | [cultural-structural-resonance](https://github.com/aevov/cultural-structural-resonance) | main | 9 | 10,904 |
 | [neuronance-the-worlds-only-neurological-resonance-framework](https://github.com/aevov/neuronance-the-worlds-only-neurological-resonance-framework) | main | 16 | 74,242 |
 | [opensi](https://github.com/aevov/opensi) | main | 30 | 14,983 |
 | [philosophy-of-intelligence](https://github.com/aevov/philosophy-of-intelligence) | main | 9 | 19,387 |
-| [physics-of-intelligence](https://github.com/aevov/physics-of-intelligence) | main | 9 | 37,456 |
+| [physics-of-intelligence](https://github.com/aevov/physics-of-intelligence) | main | 9 | 37,495 |
 | [QLBM](https://github.com/aevov/QLBM) | main | 24 | 22,114 |
 | [qns-specification](https://github.com/aevov/qns-specification) | main | 11 | 7,757 |
 | [quantum-lattice-cryptography](https://github.com/aevov/quantum-lattice-cryptography) | main | 9 | 25,512 |
@@ -101,7 +101,7 @@ register that lists only the placements states something untrue about its own co
 | [wpwakanda/cultural-structural-resonance](https://huggingface.co/datasets/wpwakanda/cultural-structural-resonance) | 11 | 11,500 |
 | [wpwakanda/neuronance-evaluation-instruments](https://huggingface.co/datasets/wpwakanda/neuronance-evaluation-instruments) | 18 | 12,800 |
 | [wpwakanda/philosophy-of-intelligence-papers](https://huggingface.co/datasets/wpwakanda/philosophy-of-intelligence-papers) | 11 | 20,232 |
-| [wpwakanda/physics-of-intelligence](https://huggingface.co/datasets/wpwakanda/physics-of-intelligence) | 11 | 37,842 |
+| [wpwakanda/physics-of-intelligence](https://huggingface.co/datasets/wpwakanda/physics-of-intelligence) | 11 | 37,881 |
 | [wpwakanda/QLBM](https://huggingface.co/datasets/wpwakanda/QLBM) | 26 | 22,415 |
 | [wpwakanda/universal-brain-model](https://huggingface.co/datasets/wpwakanda/universal-brain-model) | 11 | 36,898 |
 
