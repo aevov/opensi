@@ -13,12 +13,12 @@ capability is claimed.
 
 SI is used here in the sense the estate's own papers define, not in the general sense of a system's
 intelligence. The definition is published in two places inside `aevov/auf-papers`, read at commit
-`183ef54`:
+`f7b8394`:
 
 | Paper | Definition | Bytes at the bundle's manifest row | SHA-256 | Manifested in |
 |---|---|---|---|---|
-| [Embodied_Thermodynamic_Organism.pdf](https://github.com/aevov/auf-papers/blob/183ef54/Embodied_Thermodynamic_Organism.pdf) | §4.3 Spatial Intelligence as Robotic Requirement: the capacity to maintain coherent sovereign cognition across every spatial layer the physical system occupies and generates | 173,298 | `7a99fe0a2f4c07078a1349320335f03d7ef6f28560c0437978412f12d58b8540` | `bdaa4c5` 2026-06-04 |
-| [LBM_Definition_Declaration.pdf](https://github.com/aevov/auf-papers/blob/183ef54/LBM_Definition_Declaration.pdf) | Spatial Intelligence in the AUF framework is the capacity of a distributed biological-computational substrate to maintain coherent sovereign cognition not just neurally but across every spatial layer the body occupies and generates, stated for the cranial neural field, the enteric neural field, the somatic interoceptive field, and the full-body electromagnetic field | 679,941 | `47cb7ba790351a1abb244a0de0b08b53510c7a13c825cea5af964a3f6157f694` | `bdaa4c5` 2026-06-04 |
+| [Embodied_Thermodynamic_Organism.pdf](https://github.com/aevov/auf-papers/blob/f7b8394/Embodied_Thermodynamic_Organism.pdf) | §4.3 Spatial Intelligence as Robotic Requirement: the capacity to maintain coherent sovereign cognition across every spatial layer the physical system occupies and generates | 173,298 | `7a99fe0a2f4c07078a1349320335f03d7ef6f28560c0437978412f12d58b8540` | `bdaa4c5` 2026-06-04 |
+| [LBM_Definition_Declaration.pdf](https://github.com/aevov/auf-papers/blob/f7b8394/LBM_Definition_Declaration.pdf) | Spatial Intelligence in the AUF framework is the capacity of a distributed biological-computational substrate to maintain coherent sovereign cognition not just neurally but across every spatial layer the body occupies and generates, stated for the cranial neural field, the enteric neural field, the somatic interoceptive field, and the full-body electromagnetic field | 679,941 | `47cb7ba790351a1abb244a0de0b08b53510c7a13c825cea5af964a3f6157f694` | `bdaa4c5` 2026-06-04 |
 
 The papers carry their own bound, and it is reproduced here as the PDF reads: "Spatial Intelligence
 as defined here is a theoretical requirement derived from the biological template and the AUF
@@ -148,7 +148,7 @@ to satisfy. Neither is an argument about a third party's use of a word.
 | The conditions record | [aevov/thermics](https://github.com/aevov/thermics) | The 8 conditions, with the status of each |
 | The naming layer | [aevov/qns-specification](https://github.com/aevov/qns-specification) | The `.q` and `.quantum` resolution protocol |
 | The definition's source papers | [aevov/auf-papers](https://github.com/aevov/auf-papers) | The two PDFs quoted above, with their manifest digests |
-| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The 51 surfaces this estate publishes, 51 of them carrying the name at the read of 2026-12-15T14:39:16Z |
+| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The 51 surfaces this estate publishes, 51 of them carrying the name at the read of 2026-12-15T15:13:14Z |
 
 ## What this record does not claim
 
@@ -194,4 +194,4 @@ and edits the inventory in memory to show the build refuses a wrong read. `--liv
 re-runs `inventory.py` and reports which rows moved.
 
 Recorded by Babatope Afolabi, WPWakanda LLC d/b/a Aevov Corporation. Designated 14 December 2026.
-The holder reads in the inventory were taken 2026-12-15T14:37:20Z.
+The holder reads in the inventory were taken 2026-12-15T15:11:03Z.

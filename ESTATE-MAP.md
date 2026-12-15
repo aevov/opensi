@@ -2,7 +2,7 @@
 
 This file is a register of placement. It states which surfaces this estate publishes carry the name
 Open SI, and how many times each carries it. Every row is read: `inventory.py` fetched the bytes of
-each route on 2026-12-15T14:39:16Z and counted the term in them, and `make_record.py` wrote the
+each route on 2026-12-15T15:13:14Z and counted the term in them, and `make_record.py` wrote the
 tables below from those rows.
 
 No row is at zero on this read. A read that produced one would publish that row: a placement
@@ -32,7 +32,7 @@ register that lists only the placements states something untrue about its own co
   minutes after both were pushed, which would register a placement published hours earlier as
   absent, and one typed branch answers 404 wherever the default has another name.
 - Two controls travel with the tables. A route assembled at random under the same namespace,
-  `spaces/wpwakanda/zzk0v95h901x`, answered 401, which is the shape that separates a surface with
+  `spaces/wpwakanda/zzkw3ukmjhax`, answered 401, which is the shape that separates a surface with
   nothing behind it from a surface that carries the name zero times. This record's own card,
   `aevov/opensi`, counted 30 occurrences; a counter reporting zero there is a broken counter rather
   than an absent placement, and the build stops on it.
@@ -46,13 +46,13 @@ register that lists only the placements states something untrue about its own co
 | [wpwakanda/aevcoin](https://huggingface.co/spaces/wpwakanda/aevcoin) | 10 | 2 | 2 | 16,821 |
 | [wpwakanda/aevov-site](https://huggingface.co/spaces/wpwakanda/aevov-site) | 11 | 33 | 33 | 15,249 |
 | [wpwakanda/auf-library](https://huggingface.co/spaces/wpwakanda/auf-library) | 12 | 27 | 27 | 19,951 |
-| [wpwakanda/base20-agi-asi](https://huggingface.co/spaces/wpwakanda/base20-agi-asi) | 6 | 5 | 5 | 27,880 |
+| [wpwakanda/base20-agi-asi](https://huggingface.co/spaces/wpwakanda/base20-agi-asi) | 6 | 5 | 5 | 27,897 |
 | [wpwakanda/brax3-showcase](https://huggingface.co/spaces/wpwakanda/brax3-showcase) | 13 | 9 | 9 | 9,959 |
 | [wpwakanda/isomorphic-computing](https://huggingface.co/spaces/wpwakanda/isomorphic-computing) | 10 | 14 | 14 | 16,608 |
 | [wpwakanda/large-brain-model](https://huggingface.co/spaces/wpwakanda/large-brain-model) | 11 | 2 | 2 | 15,510 |
 | [wpwakanda/lattice-cryptography](https://huggingface.co/spaces/wpwakanda/lattice-cryptography) | 10 | 15 | 15 | 16,655 |
 | [wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience) | 10 | 11 | 11 | 18,524 |
-| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 26 | 43 | 46 | 5,872 |
+| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 26 | 43 | 46 | 5,902 |
 | [wpwakanda/philosophy-of-intelligence](https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence) | 11 | 24 | 24 | 17,072 |
 | [wpwakanda/qns](https://huggingface.co/spaces/wpwakanda/qns) | 10 | 9 | 9 | 12,061 |
 | [wpwakanda/quantum-internet](https://huggingface.co/spaces/wpwakanda/quantum-internet) | 10 | 9 | 9 | 9,545 |
