@@ -2,7 +2,7 @@
 
 This file is a register of placement. It states which surfaces this estate publishes carry the name
 Open SI, and how many times each carries it. Every row is read: `inventory.py` fetched the bytes of
-each route on 2026-12-15T15:42:30Z and counted the term in them, and `make_record.py` wrote the
+each route on 2026-12-15T16:07:04Z and counted the term in them, and `make_record.py` wrote the
 tables below from those rows.
 
 No row is at zero on this read. A read that produced one would publish that row: a placement
@@ -32,7 +32,7 @@ register that lists only the placements states something untrue about its own co
   minutes after both were pushed, which would register a placement published hours earlier as
   absent, and one typed branch answers 404 wherever the default has another name.
 - Two controls travel with the tables. A route assembled at random under the same namespace,
-  `spaces/wpwakanda/zzrnwdykziyx`, answered 401, which is the shape that separates a surface with
+  `spaces/wpwakanda/zzikkmmel8ix`, answered 401, which is the shape that separates a surface with
   nothing behind it from a surface that carries the name zero times. This record's own card,
   `aevov/opensi`, counted 30 occurrences; a counter reporting zero there is a broken counter rather
   than an absent placement, and the build stops on it.
@@ -52,7 +52,7 @@ register that lists only the placements states something untrue about its own co
 | [wpwakanda/large-brain-model](https://huggingface.co/spaces/wpwakanda/large-brain-model) | 11 | 2 | 2 | 15,510 |
 | [wpwakanda/lattice-cryptography](https://huggingface.co/spaces/wpwakanda/lattice-cryptography) | 10 | 15 | 15 | 16,655 |
 | [wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience) | 10 | 11 | 11 | 18,524 |
-| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 26 | 43 | 46 | 5,880 |
+| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 26 | 43 | 46 | 5,810 |
 | [wpwakanda/philosophy-of-intelligence](https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence) | 11 | 24 | 24 | 17,072 |
 | [wpwakanda/qns](https://huggingface.co/spaces/wpwakanda/qns) | 10 | 9 | 9 | 12,061 |
 | [wpwakanda/quantum-internet](https://huggingface.co/spaces/wpwakanda/quantum-internet) | 10 | 9 | 9 | 9,545 |
