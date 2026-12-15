@@ -155,10 +155,23 @@ def read_thermics():
 
 
 def read_papers():
-    """The two PDFs that publish the definition this designation uses, as the bundle's own manifest rows state them."""
+    """The two PDFs that publish the definition this designation uses, as the bundle's own manifest rows state them.
+
+    The route pin is the commit that last wrote the two PDFs, since those blobs are what `git show` and
+    `pdftotext` read. It is not derived from `ROOT-PDF-MANIFEST.md`: that file carries a citation of this record,
+    so every estate re-pin rewrites it and moves its own writer commit, and a route named after it would be stale
+    at the commit that made it stale. The manifest is still where the byte counts and digests come from, read at
+    its own writer commit, and that commit is not printed anywhere in the record.
+    """
     d = os.path.join(SCRATCH, "auf-papers")
-    pin = writer(d, "ROOT-PDF-MANIFEST.md")
-    sha, size, text = blob(d, pin, "ROOT-PDF-MANIFEST.md")
+    want = ["Embodied_Thermodynamic_Organism.pdf", "LBM_Definition_Declaration.pdf"]
+    wrote = [(p, writer(d, p)) for p in want]
+    if len({w for _, w in wrote}) != 1:
+        sys.exit("%s, so one `@PAPERPIN@` cannot route both PDFs and the record would publish one commit for two "
+                 "reads" % ", ".join("%s was written by %s" % (p, w[:7]) for p, w in wrote))
+    pin = wrote[0][1]
+    mpin = writer(d, "ROOT-PDF-MANIFEST.md")
+    sha, size, text = blob(d, mpin, "ROOT-PDF-MANIFEST.md")
     rows = {}
     for line in text.splitlines():
         m = re.match(r"^\| \[([^\]]+\.pdf)\]\([^)]+\) \| ([\d,]+) \| `([0-9a-f]{64})` \|.*?\| "
@@ -166,11 +179,16 @@ def read_papers():
         if m:
             rows[m.group(1)] = {"path": m.group(1), "bytes": m.group(2), "sha": m.group(3),
                                 "commit": m.group(4), "date": m.group(5)}
-    want = ["Embodied_Thermodynamic_Organism.pdf", "LBM_Definition_Declaration.pdf"]
     missing = [w for w in want if w not in rows]
     if missing:
         sys.exit("the papers manifest read at %s carries no row for %s, so the definition has no published "
-                 "anchor to cite" % (pin[:7], ", ".join(missing)))
+                 "anchor to cite" % (mpin[:7], ", ".join(missing)))
+    off = [w for w in want if rows[w]["commit"] != pin[:7]]
+    if off:
+        sys.exit("%s, so the route this record publishes would name a commit other than the one the bundle's own "
+                 "manifest row states for that PDF" % ", ".join(
+                     "%s is routed at %s while its manifest row states %s" % (w, pin[:7], rows[w]["commit"])
+                     for w in off))
     # The definition sentences and the papers' own bound are quoted from the PDF bytes at the pinned commit,
     # read through pdftotext, so a wording change in the paper moves the record or stops the build.
     t1 = " ".join(pdf_text(d, pin, want[0]).split())

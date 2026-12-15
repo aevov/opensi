@@ -262,7 +262,7 @@ def anchor_cells():
 PIN_SITES = [
     ("thermics", "thermics-repo", "CONDITIONS.md",
      re.compile(r"read at commit `(?P<sha>[0-9a-f]{12})` \((?P<date>\d{4}-\d{2}-\d{2})\)")),
-    ("papers", "auf-papers", "ROOT-PDF-MANIFEST.md",
+    ("papers", "auf-papers", "Embodied_Thermodynamic_Organism.pdf",
      re.compile(r"`aevov/auf-papers`, read at commit `(?P<sha>[0-9a-f]{7})`")),
     ("qns", "qns-specification", "README.md",
      re.compile(r"at commit `(?P<sha>[0-9a-f]{7})` \((?P<date>\d{4}-\d{2}-\d{2}), "
@@ -383,6 +383,7 @@ def pin_cells():
 
     body = flat(readme)
     differing = []
+    heads = {}
     for site, clone_name, path, rx in PIN_SITES:
         clone = os.path.join(scratch, clone_name)
         want = writer_of(clone, path)
@@ -392,6 +393,7 @@ def pin_cells():
         if not m:
             continue
         n = len(m.group("sha"))
+        heads[site] = (head[:n], path)
         if head[:n] != want[:n]:
             differing.append(site)
 
@@ -433,8 +435,8 @@ def pin_cells():
                       % (site, head[:n], want[:n], at_pin))
 
     stated = rx_sha(body, r"github\.com/aevov/auf-papers/blob/([0-9a-f]{7})/")
-    other = other_commit(os.path.join(scratch, "auf-papers"), "ROOT-PDF-MANIFEST.md",
-                         writer_of(os.path.join(scratch, "auf-papers"), "ROOT-PDF-MANIFEST.md"))
+    pdfs = os.path.join(scratch, "auf-papers"), "Embodied_Thermodynamic_Organism.pdf"
+    other = other_commit(pdfs[0], pdfs[1], writer_of(*pdfs))
     moved = body.replace("blob/%s/" % stated, "blob/%s/" % other[:7], 1)
     found = [f for f in pin_findings(moved, scratch) if "pin-route" in f]
     report("refuses:pin-route", bool(found),
@@ -447,9 +449,14 @@ def pin_cells():
         build_reads_head(tree)
         rc, out = build(tree, base)
         if rc:
-            report("refuses:generator-reads-head", False,
-                   "the patched generator exited %d rather than publishing a head pin: %s"
-                   % (rc, (out.strip().splitlines() or ["no output"])[-1][:130]))
+            last = (out.strip().splitlines() or ["no output"])[-1]
+            stopped = [s for s in differing if heads[s][0] in last]
+            report("refuses:generator-reads-head", bool(stopped),
+               "the patched build stopped at %s and printed the head commit it derived (%s) instead of publishing "
+               "a route to it" % (", ".join("%s over %s" % (s, heads[s][1]) for s in stopped),
+                                  heads[stopped[0]][0]) if stopped
+               else "the patched generator exited %d without naming a head commit it derived: %s"
+                    % (rc, last[:130]))
         else:
             rebuilt = open(os.path.join(tree, "README.md"), encoding="utf-8").read()
             named = sorted({f.split(":")[1].strip().split()[0]

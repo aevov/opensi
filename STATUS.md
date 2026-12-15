@@ -8,7 +8,7 @@ fresh read disagree.
 |---|---|---|---|
 | Holder inventory | 2026-12-15T15:11:03Z | `inventory.py` | The GitHub, Hugging Face, DNS, RDAP and served-title rows in NAME-INVENTORY.md |
 | Conditions record | commit `4b1de42b0f25`, 2026-12-14 | `git show` over aevov/thermics | The 8 conditions and the status each row prints, including the 4 rows labelled not graded |
-| Source papers | commit `f7b8394` | `git show` plus `pdftotext` over aevov/auf-papers | The two definition sentences and the papers' own bound quoted in README.md |
+| Source papers | commit `bdaa4c5` | `git show` plus `pdftotext` over aevov/auf-papers | The two definition sentences and the papers' own bound quoted in README.md |
 | Naming specification | commit `d2d095b` | `git show` over aevov/qns-specification | The register, resolve and extension route lines cited in README.md |
 | Resolver reachability | 2026-12-15T15:11:03Z | `inventory.py` | Whether the naming route is stated as live. On this read it is stated as specified and not reached |
 | Laws card | 2026-12-15T15:11:03Z | HTTP read of the Space's card bytes | The 18,524 bytes and the digest quoted for the six governance sentences |
