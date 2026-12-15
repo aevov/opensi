@@ -98,7 +98,7 @@ table is the read behind it.
 | `myapp.q` | https://qns.cr8os.cloud/v1/resolve/myapp.q | no connection, so no answer was returned to grade |
 
 The specification publishes the register route at `README.md:26` and the resolve route at
-`README.md:34` of commit `0b9cf33`, read on the date above. The resolve host returned no address on
+`README.md:34` of commit `d2d095b`, read on the date above. The resolve host returned no address on
 this read, so this file states the naming route as specified in `aevov/qns-specification` and not as
 reached. The example name in the specification's own line was asked beside `opensi.q` and returned
 the same shape, so the empty answer is a property of the host read and not of this name.

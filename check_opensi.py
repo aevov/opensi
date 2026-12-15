@@ -17,6 +17,13 @@ The condition census is graded from the dossier's bytes. `census_cells()` reads
 `ART`, `COND` and `SUMMARY` lines in its fenced block, and requires README.md and DESIGNATION.md to print the
 recount. DESIGNATION.md is written by hand, so that is the cell which notices a stale typed figure.
 
+The commit each citation names is graded by `pin_cells()`. The record routes three files in three other
+repositories, and the estate's rule is the commit that last wrote the cited file rather than the branch head, so the
+cell asks for that commit through `git rev-list -1 HEAD -- <path>` while the generator reaches it through
+`git log -1 --format=%H`. Six rows then retype a pin, a date, a commit count, one route, and the generator's own read,
+and each names the condition under which it can fire: one repository's head is its writer commit today, so the head
+row there reports that it cannot distinguish the two rather than passing on a comparison that graded nothing.
+
 The age bounds on a read are graded by `read_age_cells()`. The generator freezes the designation day and bounds
 each read stamp against it, against the build's own UTC date and against a published freshness window, so the cell
 calls `make_record.read_age` at the edge of each bound with dates derived from that module's own constants, and
@@ -247,6 +254,236 @@ def anchor_cells():
            "%d-character lead quoted verbatim from the page read" % len(lead))
     bound = inv["position"]["estate_bound"]["sentence"]
     report("position-bound", bound in pflat, "estate bound sentence present: %s" % (bound in pflat))
+
+
+# One entry per commit the records cite: the clone carrying the cited file, the file, the sentence shape the
+# record prints it in, and how many hex digits of the commit the record reproduces. The shapes carry the date and
+# the commit count that sit beside each pin, because those are the figures a tip-derived read moves along with it.
+PIN_SITES = [
+    ("thermics", "thermics-repo", "CONDITIONS.md",
+     re.compile(r"read at commit `(?P<sha>[0-9a-f]{12})` \((?P<date>\d{4}-\d{2}-\d{2})\)")),
+    ("papers", "auf-papers", "ROOT-PDF-MANIFEST.md",
+     re.compile(r"`aevov/auf-papers`, read at commit `(?P<sha>[0-9a-f]{7})`")),
+    ("qns", "qns-specification", "README.md",
+     re.compile(r"at commit `(?P<sha>[0-9a-f]{7})` \((?P<date>\d{4}-\d{2}-\d{2}), "
+                r"(?P<commits>\d+) commits since (?P<first>\d{4}-\d{2}-\d{2})\)")),
+]
+
+
+def ggit(clone, *args):
+    return subprocess.run(["git", "-C", clone] + list(args), capture_output=True, check=True).stdout
+
+
+def writer_of(clone, path):
+    """The commit that last wrote one file, asked through `rev-list`.
+
+    `make_record.writer()` reaches the same commit with `git log -1 --format=%H HEAD -- <path>`. Two commands, one
+    answer: a cell that re-ran the generator's own command would grade the string the record printed against itself
+    wherever both were pointed at the branch head.
+    """
+    out = ggit(clone, "rev-list", "-1", "HEAD", "--", path).decode().strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", out):
+        sys.exit("git -C %s rev-list -1 HEAD -- %s printed %r, so this cell has no writer commit to grade against"
+                 % (clone, path, out[:40]))
+    return out
+
+
+def obj_day(clone, commit):
+    """One commit's UTC day, taken from the committer line of its object rather than from a git format."""
+    raw = ggit(clone, "cat-file", "commit", commit).decode("utf-8", "replace")
+    line = next((l for l in raw.splitlines() if l.startswith("committer ")), "")
+    if not line:
+        sys.exit("the commit object for %s carries no committer line, so no day can be read off it" % commit[:12])
+    return time.strftime("%Y-%m-%d", time.gmtime(int(line.split()[-2])))
+
+
+def other_commit(clone, path, writer):
+    """A commit reachable from the head that did not write the file, preferring the head itself.
+
+    The fixture for the rows that show a pin is graded by a read and not by a name search. A repository whose every
+    commit writes the path, and whose head is therefore the writer, still yields one here: the writer's parent.
+    """
+    for c in ggit(clone, "rev-list", "HEAD").decode().split():
+        if c != writer:
+            return c
+    sys.exit("%s carries no commit other than the writer of %s, so a retyped pin has no fixture and the pin rows "
+             "below would grade nothing" % (clone, path))
+
+
+def retype(body, rx, **subs):
+    """One record with a pin's printed figures replaced, leaving the rest of the sentence untouched."""
+    m = rx.search(body)
+    if not m:
+        return body
+    span = m.group(0)
+    for key, val in m.groupdict().items():
+        span = span.replace(val, subs.get(key, val))
+    return body[:m.start()] + span + body[m.end():]
+
+
+def pin_findings(text, scratch):
+    """Each commit route the records print, graded against the commit that wrote the cited file.
+
+    A pin that is neither the writer nor supported by the head at a stamp the record states is a finding, as is a
+    date or a commit count that belongs to some other commit. The auf-papers PDF routes are graded against their
+    own prose pin too, since a table linking one commit under a sentence naming another is two claims about one read.
+    """
+    out = []
+    body = flat(text)
+    pins = {}
+    for site, clone_name, path, rx in PIN_SITES:
+        clone = os.path.join(scratch, clone_name)
+        m = rx.search(body)
+        if not m:
+            out.append("pin-shape: %s: README.md prints no commit for %s in the shape this cell reads, so the "
+                       "citation is ungraded" % (site, path))
+            continue
+        want = writer_of(clone, path)
+        n = len(m.group("sha"))
+        pins[site] = (m, want, n)
+        if m.group("sha") != want[:n]:
+            out.append("osi-pin: %s cites %s at %s, `git rev-list -1 HEAD -- %s` reads %s, so the route names a "
+                       "commit that did not write the file" % (site, path, m.group("sha"), path, want[:n]))
+        g = m.groupdict()
+        if g.get("date") and g["date"] != obj_day(clone, want):
+            out.append("pin-date: %s prints %s beside commit %s, whose committer line reads %s, so the date belongs "
+                       "to another commit" % (site, g["date"], want[:n], obj_day(clone, want)))
+        if g.get("commits") and int(g["commits"]) != int(ggit(clone, "rev-list", "--count", want).decode().strip()):
+            out.append("pin-commits: %s prints %s commits since the first commit, and %s reaches %s, so the count is "
+                       "read at another commit" % (site, g["commits"], want[:n],
+                                                   ggit(clone, "rev-list", "--count", want).decode().strip()))
+        if g.get("first") and g["first"] != obj_day(clone, ggit(clone, "rev-list", "--max-parents=0",
+                                                                "HEAD").decode().split()[-1]):
+            out.append("pin-first: %s prints %s as the repository's first commit day, which the root object is not"
+                       % (site, g["first"]))
+    if "papers" in pins:
+        routes = sorted(set(re.findall(r"github\.com/aevov/auf-papers/blob/([0-9a-f]{7})/", body)))
+        stated = pins["papers"][0].group("sha")
+        off = [r for r in routes if r != stated]
+        if off or not routes:
+            out.append("pin-route: the PDF routes carry %s while the sentence above them names %s, so one read is "
+                       "published as two commits" % (", ".join(off) or "nothing", stated))
+    return out
+
+
+def pin_cells():
+    """The published pins, then the edits that show each comparison is a read rather than a name search.
+
+    Six rows. Three retype a citation to a commit that did not write the file, one moves the date beside a pin, one
+    moves the commit count, one changes a PDF route without touching the sentence above it. Each states the condition
+    under which it can fire, so a repository whose head is already its writer's commit is named as out of that row's
+    scope rather than reported as a pass it did not grade.
+    """
+    scratch = os.environ.get("OPENSI_SCRATCH", os.path.dirname(HERE))
+    readme = read("README.md")
+    real = pin_findings(readme, scratch)
+    report("pins:published", not real,
+           "%d cited commits each read as the commit that wrote their file" % len(PIN_SITES) if not real
+           else "; ".join(real))
+
+    body = flat(readme)
+    differing = []
+    for site, clone_name, path, rx in PIN_SITES:
+        clone = os.path.join(scratch, clone_name)
+        want = writer_of(clone, path)
+        head = ggit(clone, "rev-parse", "HEAD").decode().strip()
+        other = other_commit(clone, path, want)
+        m = rx.search(body)
+        if not m:
+            continue
+        n = len(m.group("sha"))
+        if head[:n] != want[:n]:
+            differing.append(site)
+
+        found = [f for f in pin_findings(retype(body, rx, sha=head[:n]), scratch) if site in f]
+        if site in differing:
+            report("refuses:pin-head:%s" % site, bool(found),
+                   "retyped to the head, which is not the writer, and the cell names it" if found
+                   else "retyped to the head %s and the cell reported nothing" % head[:n])
+        else:
+            print("scope | pin-head:%s is not graded: the head is that file's writer commit at this read, so a "
+                  "head-derived route and a writer-derived one name one commit" % site)
+
+        found = [f for f in pin_findings(retype(body, rx, sha=other[:n]), scratch) if site in f]
+        report("refuses:pin-other:%s" % site, bool(found),
+               "retyped to %s, a commit that did not write %s, and the cell names it" % (other[:n], path) if found
+               else "retyped to %s and the cell reported nothing" % other[:n])
+
+        if m.groupdict().get("date"):
+            wrong, want_day = obj_day(clone, other), obj_day(clone, want)
+            found = [f for f in pin_findings(retype(body, rx, date=wrong), scratch) if site in f]
+            if wrong != want_day:
+                report("refuses:pin-date:%s" % site, bool(found),
+                       "the date moved to %s, the cell named it" % wrong if found
+                       else "the date moved to %s and the cell reported nothing" % wrong)
+            else:
+                print("scope | pin-date:%s is not graded: %s and %s fall on the same UTC day (%s), so no date edit "
+                      "separates them at this read" % (site, head[:n], want[:n], want_day))
+
+        if m.groupdict().get("commits"):
+            wrong = str(int(ggit(clone, "rev-list", "--count", other).decode().strip()))
+            at_pin = str(int(ggit(clone, "rev-list", "--count", want).decode().strip()))
+            found = [f for f in pin_findings(retype(body, rx, commits=wrong), scratch) if site in f]
+            if wrong != at_pin:
+                report("refuses:pin-count:%s" % site, bool(found),
+                       "the count moved to %s, the cell named it" % wrong if found
+                       else "the count moved to %s and the cell reported nothing" % wrong)
+            else:
+                print("scope | pin-count:%s is not graded: %s and %s reach the same commit count (%s)"
+                      % (site, head[:n], want[:n], at_pin))
+
+    stated = rx_sha(body, r"github\.com/aevov/auf-papers/blob/([0-9a-f]{7})/")
+    other = other_commit(os.path.join(scratch, "auf-papers"), "ROOT-PDF-MANIFEST.md",
+                         writer_of(os.path.join(scratch, "auf-papers"), "ROOT-PDF-MANIFEST.md"))
+    moved = body.replace("blob/%s/" % stated, "blob/%s/" % other[:7], 1)
+    found = [f for f in pin_findings(moved, scratch) if "pin-route" in f]
+    report("refuses:pin-route", bool(found),
+           "one PDF route retyped to %s under a sentence naming %s, and the cell named the split"
+           % (other[:7], stated) if found else "a route moved off the stated pin and the cell reported nothing")
+
+    tree = temp_tree()
+    base = open(os.path.join(HERE, "name-inventory.json"), encoding="utf-8").read()
+    try:
+        build_reads_head(tree)
+        rc, out = build(tree, base)
+        if rc:
+            report("refuses:generator-reads-head", False,
+                   "the patched generator exited %d rather than publishing a head pin: %s"
+                   % (rc, (out.strip().splitlines() or ["no output"])[-1][:130]))
+        else:
+            rebuilt = open(os.path.join(tree, "README.md"), encoding="utf-8").read()
+            named = sorted({f.split(":")[1].strip().split()[0]
+                            for f in pin_findings(rebuilt, scratch) if f.startswith(("osi-pin:", "pin-date:",
+                                                                                    "pin-commits:"))})
+            report("refuses:generator-reads-head", named == sorted(differing),
+                   "the patched build re-pinned %s, the %d sites whose head is not the writer, and the cell named "
+                   "each" % (", ".join(named), len(differing)) if named == sorted(differing)
+                   else "the patched build named %s where the sites whose head differs from its writer are %s"
+                        % (", ".join(named) or "nothing", ", ".join(sorted(differing))))
+    finally:
+        shutil.rmtree(tree, ignore_errors=True)
+
+
+def rx_sha(body, pattern):
+    """The one commit id a pattern selects, refusing a shape that reads none or reads several."""
+    got = sorted(set(re.findall(pattern, body)))
+    if len(got) != 1:
+        sys.exit("the pattern %r reads %s in README.md, so the route pin has no single value to grade"
+                 % (pattern, ", ".join(got) or "nothing"))
+    return got[0]
+
+
+def build_reads_head(tree):
+    """Point the generator's writer read at the branch head, which is the defect this unit repairs."""
+    src = os.path.join(tree, "make_record.py")
+    with open(src, encoding="utf-8") as fh:
+        text = fh.read()
+    old = 'git(repo_dir, "log", "-1", "--format=%H", "HEAD", "--", path)'
+    if text.count(old) != 1:
+        sys.exit("the generator in %s carries the writer read %d times, so the injected head read names nothing "
+                 "specific" % (src, text.count(old)))
+    with open(src, "w", encoding="utf-8") as fh:
+        fh.write(text.replace(old, 'git(repo_dir, "rev-parse", "HEAD")'))
 
 
 def row_route(url):
@@ -879,6 +1116,7 @@ def main():
     form_cells()
     drift_cell()
     anchor_cells()
+    pin_cells()
     map_cells()
     census_cells()
     read_age_cells()

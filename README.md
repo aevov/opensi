@@ -32,7 +32,7 @@ to this estate. The holders of the same string on other hosts are listed with th
 ## The conditions the designation attaches to
 
 The physical conditions are published as their own record at
-[aevov/thermics](https://github.com/aevov/thermics), read at commit `b5787a8498ec` (2026-12-14), in
+[aevov/thermics](https://github.com/aevov/thermics), read at commit `4b1de42b0f25` (2026-12-14), in
 `CONDITIONS.md`, whose bytes at that commit hash to sha256 prefix `ba9b2f199aa7ac6a99da7744` over
 33,232. That record states 8 conditions in two groups:
 
@@ -52,7 +52,7 @@ of the definitional group are labelled `declared`. The bands it publishes put se
 < 0.85 and sapience at R ≥ 0.85, and the governance statements those bands come from are published
 as six sentences at
 [spaces/wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience),
-read as 18,487 bytes hashing to the sha256 prefix `a6afd19d9065094bceba917c`.
+read as 18,524 bytes hashing to the sha256 prefix `fd24bd4ea0a4ed94959f8451`.
 
 The consequence for a name is the reason this repository exists. A designation that runs on physical
 conditions is either satisfied by a substrate or it is not, and the record says which of its
@@ -117,7 +117,7 @@ either host where a platform account would normally sit: `github.com/opensi` and
 `huggingface.co/OpenSI` belong to other accounts, as the inventory records with the date of each
 read. The name this estate publishes it under resolves through Quantum Name Service, the naming
 layer specified in [aevov/qns-specification](https://github.com/aevov/qns-specification) at commit
-`0b9cf33` (2026-12-14, 13 commits since 2026-01-17):
+`d2d095b` (2026-12-15, 14 commits since 2026-01-17):
 
 - `opensi.q` and `opensi.quantum` are the QNS forms of the name. The specification publishes its
   register and resolve routes at `README.md:26` and `README.md:34`, read at the commit above.

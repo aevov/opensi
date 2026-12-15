@@ -10,7 +10,9 @@ top-level labels carry the string, and what each read returned.
 
 Every number and digest in both files is re-read at build time from a pinned source: the name inventory's own
 JSON, `aevov/thermics` CONDITIONS.md at its commit, the two Spatial Intelligence PDFs as `aevov/auf-papers`
-manifests them, `aevov/qns-specification` at its tip, and the published laws-of-sentience card. Dates taken
+manifests them, `aevov/qns-specification` README.md at its commit, and the published laws-of-sentience card. Each
+of those three commits is the one that last wrote the cited file, read by `writer()` rather than taken as the
+branch head, so a commit to some other file in that repository moves no citation here. Dates taken
 from git are converted from the commit's epoch through `gmtime`, because this host's local day is eight hours
 behind UTC and a short git date would print the previous day for a commit made after 16:00 Z.
 
@@ -87,6 +89,31 @@ def day(epoch_text):
     return time.strftime("%Y-%m-%d", time.gmtime(int(epoch_text)))
 
 
+HEX40 = re.compile(r"[0-9a-f]{40}")
+
+
+def writer(repo_dir, path):
+    """The commit that last wrote one file, which is the commit a route to that file has to name.
+
+    The branch head is not that commit. A later commit touching another file leaves this file's bytes where they
+    are while moving the head, so a head-derived route names a commit that never wrote the file it cites. Every
+    figure the record prints beside the route (bytes, digest, a line number) reads the same at both commits, so
+    only a file-scoped read can see the difference. `check_opensi.py` asks the same commit through
+    `git rev-list -1 HEAD -- <path>`, a different command, and refuses a published route whose commit is neither
+    that writer nor the head at a stamp the record itself states.
+    """
+    w = git(repo_dir, "log", "-1", "--format=%H", "HEAD", "--", path).decode().strip()
+    if not HEX40.fullmatch(w):
+        sys.exit("git -C %s log -1 --format=%%H HEAD -- %s printed %r, so this record would publish a route to %s "
+                 "with no commit behind it" % (repo_dir, path, w[:40], path))
+    return w
+
+
+def commit_day(repo_dir, commit):
+    """One commit's UTC day, taken from that object rather than from the end of a branch walk."""
+    return day(git(repo_dir, "show", "-s", "--format=%ct", commit).decode().strip())
+
+
 def blob(repo_dir, pin, path):
     raw = subprocess.run(["git", "-C", repo_dir, "show", "%s:%s" % (pin, path)],
                          capture_output=True, check=True).stdout
@@ -103,7 +130,7 @@ def status_phrase(match):
 def read_thermics():
     """The conditions register, counted from the record that publishes them rather than restated."""
     d = os.path.join(SCRATCH, "thermics-repo")
-    pin = git(d, "rev-parse", "HEAD").decode().strip()
+    pin = writer(d, "CONDITIONS.md")
     sha, size, text = blob(d, pin, "CONDITIONS.md")
     definitional = re.findall(r"^### (C-\d) (.+)$", text, re.M)
     # Each definitional block prints its own status line, so the status published beside a condition is the one
@@ -118,8 +145,7 @@ def read_thermics():
     not_graded = len(re.findall(r"declared, not graded", text))
     bands = re.search(r"sentience at ([0-9.]+) ≤ R < ([0-9.]+) and sapience at\s*\n?R ≥ ([0-9.]+)", text)
     anchors = len(re.findall(r"^\|\s*\[[^\]]+\]\(http", text, re.M))
-    return {"pin": pin, "short": pin[:12], "date": day(git(d, "log", "-1", "--format=%ct").decode().strip()),
-            "subject": git(d, "log", "-1", "--format=%s").decode().strip(), "sha": sha, "bytes": size,
+    return {"pin": pin, "short": pin[:12], "date": commit_day(d, pin), "sha": sha, "bytes": size,
             "definitional": [{"id": i, "title": t.strip(), "status": statuses.get(i, "")}
                              for i, t in definitional],
             "relational": [{"id": i, "title": t.strip(), "status": s.strip()} for i, t, s in relational],
@@ -131,7 +157,7 @@ def read_thermics():
 def read_papers():
     """The two PDFs that publish the definition this designation uses, as the bundle's own manifest rows state them."""
     d = os.path.join(SCRATCH, "auf-papers")
-    pin = git(d, "rev-parse", "HEAD").decode().strip()
+    pin = writer(d, "ROOT-PDF-MANIFEST.md")
     sha, size, text = blob(d, pin, "ROOT-PDF-MANIFEST.md")
     rows = {}
     for line in text.splitlines():
@@ -183,14 +209,14 @@ def pdf_text(repo_dir, pin, path):
 
 def read_qns():
     d = os.path.join(SCRATCH, "qns-specification")
-    pin = git(d, "rev-parse", "HEAD").decode().strip()
-    root_ts = git(d, "log", "--reverse", "--format=%ct").decode().splitlines()[0]
+    pin = writer(d, "README.md")
+    root_ts = git(d, "log", "--reverse", "--format=%ct", pin).decode().splitlines()[0]
     sha, size, text = blob(d, pin, "README.md")
     lines = text.splitlines()
     find = lambda rx: next((i + 1 for i, l in enumerate(lines) if re.search(rx, l)), 0)
-    out = {"pin": pin, "short": pin[:7], "date": day(git(d, "log", "-1", "--format=%ct").decode().strip()),
+    out = {"pin": pin, "short": pin[:7], "date": commit_day(d, pin),
            "first": day(root_ts), "sha": sha, "bytes": size, "commits": int(git(d, "rev-list", "--count",
-                                                                                "HEAD").decode().strip()),
+                                                                                pin).decode().strip()),
            "register_line": find(r"qns\.cr8os\.cloud/v1/register"),
            "resolve_line": find(r"qns\.cr8os\.cloud/v1/resolve"),
            "extension_line": find(r"Available for Chrome"),
@@ -916,7 +942,10 @@ holder table and the placement register describe the name system as it stood whe
 separately. A stamp whose day is earlier than @DESISO@ describes a period before the name was directed. A stamp
 whose day is later than the build's own UTC date was not written by any run of `inventory.py` on this machine.
 A stamp older than @READFRESH@ day at the moment of the build reports a count the estate has since moved past,
-and the repair is a fresh read rather than an edit to the printed number. A third party may
+and the repair is a fresh read rather than an edit to the printed number. The three commit rows above name the
+commit that last wrote the cited file, read as `git log -1 --format=%H HEAD -- <path>`, not the branch head: a
+later commit touching some other file in that repository moves no pin here, because it did not move the bytes
+this record digested. A third party may
 register, rename or republish a holder at any time; the rows above state what was returned on the date
 named beside them.
 """
