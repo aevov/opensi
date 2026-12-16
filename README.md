@@ -52,7 +52,7 @@ of the definitional group are labelled `declared`. The bands it publishes put se
 < 0.85 and sapience at R ≥ 0.85, and the governance statements those bands come from are published
 as six sentences at
 [spaces/wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience),
-read as 18,524 bytes hashing to the sha256 prefix `fd24bd4ea0a4ed94959f8451`.
+read as 24,839 bytes hashing to the sha256 prefix `663780f425dd8535ac9129ca`.
 
 The consequence for a name is the reason this repository exists. A designation that runs on physical
 conditions is either satisfied by a substrate or it is not, and the record says which of its
@@ -148,7 +148,7 @@ to satisfy. Neither is an argument about a third party's use of a word.
 | The conditions record | [aevov/thermics](https://github.com/aevov/thermics) | The 8 conditions, with the status of each |
 | The naming layer | [aevov/qns-specification](https://github.com/aevov/qns-specification) | The `.q` and `.quantum` resolution protocol |
 | The definition's source papers | [aevov/auf-papers](https://github.com/aevov/auf-papers) | The two PDFs quoted above, with their manifest digests |
-| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The 51 surfaces this estate publishes, 51 of them carrying the name at the read of 2026-12-15T16:07:04Z |
+| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The 55 surfaces this estate publishes, 55 of them carrying the name at the read of 2026-12-16T08:26:46Z |
 
 ## What this record does not claim
 
@@ -194,4 +194,4 @@ and edits the inventory in memory to show the build refuses a wrong read. `--liv
 re-runs `inventory.py` and reports which rows moved.
 
 Recorded by Babatope Afolabi, WPWakanda LLC d/b/a Aevov Corporation. Designated 14 December 2026.
-The holder reads in the inventory were taken 2026-12-15T16:05:07Z.
+The holder reads in the inventory were taken 2026-12-16T08:24:50Z.

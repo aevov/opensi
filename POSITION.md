@@ -47,7 +47,7 @@ The estate publishes its own limit rather than leaving it to be inferred. Its Ya
 card says: "It does not claim a completed proof of either half of the Clay problem." The card is
 public at
 [spaces/wpwakanda/yang-mills-priority](https://huggingface.co/spaces/wpwakanda/yang-mills-priority),
-and this sentence is read from that card's own source at 8102 bytes rather than restated here.
+and this sentence is read from that card's own source at 9349 bytes rather than restated here.
 
 The bound this record adds: no claim in `aevov/opensi` is presented as a proof of a Millennium
 problem, and no claim here is presented as a capability comparison with any organisation. Where a
