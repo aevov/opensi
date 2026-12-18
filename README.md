@@ -148,7 +148,7 @@ to satisfy. Neither is an argument about a third party's use of a word.
 | The conditions record | [aevov/thermics](https://github.com/aevov/thermics) | The 8 conditions, with the status of each |
 | The naming layer | [aevov/qns-specification](https://github.com/aevov/qns-specification) | The `.q` and `.quantum` resolution protocol |
 | The definition's source papers | [aevov/auf-papers](https://github.com/aevov/auf-papers) | The two PDFs quoted above, with their manifest digests |
-| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The 60 surfaces this estate publishes, 59 of them carrying the name at the read of 2026-12-18T19:37:12Z |
+| The placement register | [ESTATE-MAP.md](ESTATE-MAP.md) | The 60 surfaces this estate publishes, 59 of them carrying the name at the read of 2026-12-18T19:59:33Z |
 
 ## What this record does not claim
 
@@ -194,4 +194,4 @@ and edits the inventory in memory to show the build refuses a wrong read. `--liv
 re-runs `inventory.py` and reports which rows moved.
 
 Recorded by Babatope Afolabi, WPWakanda LLC d/b/a Aevov Corporation. Designated 14 December 2026.
-The holder reads in the inventory were taken 2026-12-18T19:35:18Z.
+The holder reads in the inventory were taken 2026-12-18T19:57:39Z.

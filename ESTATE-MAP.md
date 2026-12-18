@@ -2,7 +2,7 @@
 
 This file is a register of placement. It states which surfaces this estate publishes carry the name
 Open SI, and how many times each carries it. Every row is read: `inventory.py` fetched the bytes of
-each route on 2026-12-18T19:37:12Z and counted the term in them, and `make_record.py` wrote the
+each route on 2026-12-18T19:59:33Z and counted the term in them, and `make_record.py` wrote the
 tables below from those rows.
 
 The rows at zero are kept in the register. They are surfaces of this estate that do not carry the
@@ -33,7 +33,7 @@ coverage.
   minutes after both were pushed, which would register a placement published hours earlier as
   absent, and one typed branch answers 404 wherever the default has another name.
 - Two controls travel with the tables. A route assembled at random under the same namespace,
-  `spaces/wpwakanda/zz17vn3lebqx`, answered 401, which is the shape that separates a surface with
+  `spaces/wpwakanda/zzdjsgcgg6zx`, answered 401, which is the shape that separates a surface with
   nothing behind it from a surface that carries the name zero times. This record's own card,
   `aevov/opensi`, counted 30 occurrences; a counter reporting zero there is a broken counter rather
   than an absent placement, and the build stops on it.
@@ -56,7 +56,7 @@ coverage.
 | [wpwakanda/lattice-cryptography](https://huggingface.co/spaces/wpwakanda/lattice-cryptography) | 11 | 16 | 16 | 24,207 |
 | [wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience) | 11 | 12 | 12 | 30,654 |
 | [wpwakanda/openmeshwork](https://huggingface.co/spaces/wpwakanda/openmeshwork) | 6 | 27 | 27 | 7,912 |
-| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 26 | 43 | 46 | 9,552 |
+| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 26 | 43 | 46 | 9,579 |
 | [wpwakanda/philosophy-of-intelligence](https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence) | 11 | 24 | 24 | 19,388 |
 | [wpwakanda/qns](https://huggingface.co/spaces/wpwakanda/qns) | 10 | 9 | 9 | 12,061 |
 | [wpwakanda/quantum-internet](https://huggingface.co/spaces/wpwakanda/quantum-internet) | 10 | 9 | 9 | 9,545 |

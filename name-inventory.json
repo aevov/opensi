@@ -170,12 +170,12 @@
  "dns_control": [
   {
    "a": [],
-   "label": "zz6o6f7gbpx.com",
+   "label": "zz0c30oryxx.com",
    "resolved": false
   },
   {
    "a": [],
-   "label": "zzcke9twlox.io",
+   "label": "zzag0pcyy2x.io",
    "resolved": false
   }
  ],
@@ -192,7 +192,7 @@
   "control": {
    "bytes": 0,
    "http": 401,
-   "route": "spaces/wpwakanda/zz17vn3lebqx"
+   "route": "spaces/wpwakanda/zzdjsgcgg6zx"
   },
   "index_bytes": 143312,
   "index_http": 200,
@@ -228,7 +228,7 @@
   ],
   "positive": "aevov/opensi",
   "positive_hits": 30,
-  "read_at": "2026-12-18T19:37:12Z",
+  "read_at": "2026-12-18T19:59:33Z",
   "rows": [
    {
     "card_bytes": 15777,
@@ -253,7 +253,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "6f3d0b41f0c43db44d3ba715d11166171f6d0962bad91c87c9ce1e37cc0ffb99",
+    "card_sha": "d04250d0e00cbb87fd56ed64c3dae66cdaec9d72b61b956aaddbcf2d83fae3ac",
     "card_url": "https://raw.githubusercontent.com/aevov/Aevov-Web3/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -271,7 +271,7 @@
     "card_hits": 15,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "c39e7bc70b30e985e3794533d92056cab77cc0de2740cd7b7a69bcf419e321c6",
+    "card_sha": "d4a4c122574c28797574cf0c0be8a0e10709a9b4db26465bfc5f3762c90a821b",
     "card_url": "https://raw.githubusercontent.com/aevov/Afolabi-LBM-170B-Lattice/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -289,7 +289,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "a04a8ad85c578943d82c8b7d2923683164eccb4585efa4aac931b47cdc833a28",
+    "card_sha": "b816f3fb41036fe7f0d25e59c9a642f83f954d36cabf3af3cfd9af8fc0381257",
     "card_url": "https://raw.githubusercontent.com/aevov/Afolabi-LBM-170Q-Lattice/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -307,7 +307,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "1e5c1af277314bff1e487e2b2226f93a6a3eda65e8e628552bceffcde6487bad",
+    "card_sha": "12670b4477d11716bf477b6a31f8c308c201c03d9a65ae27e30925251e226be2",
     "card_url": "https://raw.githubusercontent.com/aevov/Afolabi-LBM-170Qi-Lattice/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -325,7 +325,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "bd611873671191a3bb908b414208bbeb8de32ca6086e814ce592d9c83dc7dfac",
+    "card_sha": "6e909c50a604fe71e1066be97299bdc7dfd77fe523b0c1c636b7baf4dc33f98e",
     "card_url": "https://raw.githubusercontent.com/aevov/Afolabi-LBM-170S-Lattice/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -343,7 +343,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "2e2a5d748dcb9d8f6725507ad3b673ac0107c140ea97b78cae99684861001576",
+    "card_sha": "314f5e9fef5b997413a41123bd41501b4f9173a2429be0f80e32391bdce50214",
     "card_url": "https://raw.githubusercontent.com/aevov/Afolabi-LBM-170T-Lattice/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -361,7 +361,7 @@
     "card_hits": 24,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "9c4114a33cd1eeabdb1a6bde2bfbcf0b1696c8bcec0a039ab3f6d37dde4a80e7",
+    "card_sha": "75c34073079af527f8ff1c67a47b03e7d761b29b53ab7c22c4fd3c6d17b32d6d",
     "card_url": "https://raw.githubusercontent.com/aevov/QLBM/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -415,7 +415,7 @@
     "card_hits": 17,
     "card_http": 200,
     "card_ref": "master",
-    "card_sha": "08cccc55105f0109ae76371aa7fdb86405a528bfdd22964617d66a4493663a27",
+    "card_sha": "65859f41bfab9076ebf9d134398b17eb675fbaf35bfce007aff509e894d2f880",
     "card_url": "https://raw.githubusercontent.com/aevov/auf-papers/master/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -433,7 +433,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "b8104268bd3570be4052a266e393ec9cfbc710782d5170ba2394353cdb80c448",
+    "card_sha": "8457b7406ce6b7a55ca1fb8d902b439915645176624663ee760885ff1b482be0",
     "card_url": "https://raw.githubusercontent.com/aevov/cr8os-brax3-showcase/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -469,7 +469,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "08d15e0274839c61c3d007d86c4ff2049cad6a2aa5c1c120b60e748dc30ac612",
+    "card_sha": "28d33f768e9d0d4633966e1f010a2e7c9ed46d368dc626e2584498801a098dc8",
     "card_url": "https://raw.githubusercontent.com/aevov/neuronance-the-worlds-only-neurological-resonance-framework/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -505,7 +505,7 @@
     "card_hits": 30,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "a188d2034c340ac8e27988bf05fe47cedda5ddff0dc2fae14b621b2e56c13c31",
+    "card_sha": "6a0dbfee1bb06cdb3b0db76a7ecee63857a550d1b60e695b54f8115f7f11b7fb",
     "card_url": "https://raw.githubusercontent.com/aevov/opensi/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -595,7 +595,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "3fc02ba819737a20e47fdc94ab63ffb03ae7de9d589cbab717bf15045708069e",
+    "card_sha": "f8a6028f70a64ef3bec72cfc04b82367b079167234f36794fb99365ac167dbf2",
     "card_url": "https://raw.githubusercontent.com/aevov/quantum-mirror-theory/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -613,7 +613,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "31c39b0ed7d2ebdb5a734b3c68d98d74f39e86da002f7759d96a8ee4e7ec3ad1",
+    "card_sha": "d6980a7312a1bec76ed28bc99a9c0d98f689a217fe72c24de64793d3e8c5127f",
     "card_url": "https://raw.githubusercontent.com/aevov/quantum-web-standards/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -703,7 +703,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "7259f3847a9c0151bf13d2dae851c6503b75a2c0dc87faf2a36effb52d412d67",
+    "card_sha": "90ec804886fb728ca3ef6d8025bf6f6b196374c8a6beee928f7a5cad9558a9e6",
     "card_url": "https://raw.githubusercontent.com/aevov/wakanda-tech-3.0/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -721,7 +721,7 @@
     "card_hits": 16,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "2f260df868d8e441b35eee56fc11e798d9857d9916bf9a86811871949443f5e9",
+    "card_sha": "5676fe6881bf2f954aa962b3b400fc4dc18149fcf0d2572bf257e9e58d5195b9",
     "card_url": "https://raw.githubusercontent.com/aevov/wakanda-tech-4.0/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -739,7 +739,7 @@
     "card_hits": 18,
     "card_http": 200,
     "card_ref": "main",
-    "card_sha": "a4953021b95c71e98ebd1e53ec14ec9cccf640c30fb7a0fc46fe5bfc98450e3a",
+    "card_sha": "ea2c579dfa7e0e5732dbd98b177716b89341851dde192ff3b36a77a28d0bf98e",
     "card_url": "https://raw.githubusercontent.com/aevov/wakanda-tech-5.0/main/README.md",
     "kind": "GitHub record",
     "page_bytes": null,
@@ -757,7 +757,7 @@
     "card_hits": 26,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "7fb4143575186dc2f1f0279e57c5fe5e861f8526f95250583a4ca9ed303556ee",
+    "card_sha": "0b02040de244e207573d145b7641dfd11646a1484d4f06db9a4d22a020d6bcad",
     "card_url": "https://huggingface.co/datasets/wpwakanda/QLBM/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -775,7 +775,7 @@
     "card_hits": 18,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "e2a905a0dde5191ca51b2cdfa346eaffd914c49efc4e382b80bb09950e5b4efc",
+    "card_sha": "aadc81d99c3fd630e224e6a75d6fa102192ee5a2f48ac70537ba0bffc52eee29",
     "card_url": "https://huggingface.co/datasets/wpwakanda/aevov/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -793,7 +793,7 @@
     "card_hits": 18,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "3de905b59bf5b9a96cf024266ea8c71214a8dafe332eb7cacca6dad1f7b13b12",
+    "card_sha": "cdd850ea398c6e002839b8528cada1b60d7300781a540240ce9fee165850f1b7",
     "card_url": "https://huggingface.co/datasets/wpwakanda/aevov-papers/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -829,7 +829,7 @@
     "card_hits": 18,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "32d745fd446260b8a56e7b301850e1d6f17e9ab2fcdc8bc63a199ddcfcfd58f0",
+    "card_sha": "d22d1f6f79fc6d3b20c0ff80193a51622e761ae225890ddba8da9d6883bccd4b",
     "card_url": "https://huggingface.co/datasets/wpwakanda/neuronance-evaluation-instruments/raw/main/README.md",
     "kind": "Dataset",
     "page_bytes": null,
@@ -1097,17 +1097,17 @@
     "source": "index"
    },
    {
-    "card_bytes": 9552,
+    "card_bytes": 9579,
     "card_hits": 26,
     "card_http": 200,
     "card_ref": null,
-    "card_sha": "15d4e855a2e44edba493b90f3f9a252ddd915d4f02cae874e549a9b771d3d3f1",
+    "card_sha": "ef3efcef77ee0a16cade53e0f7fb7414586e0016ab38fa03171aadbb9b95f851",
     "card_url": "https://huggingface.co/spaces/wpwakanda/opensi/raw/main/README.md",
     "kind": "Space",
     "page_bytes": 32198,
     "page_hits": 43,
     "page_http": 200,
-    "page_sha": "f16a974786ccbeef822bd24b4599bff6a813145e255dfd298c1474a3cd29e695",
+    "page_sha": "79366731b33ab389e6b4f6a34feafad705c55c58e5dc8f2661e8e2dac0c455d5",
     "page_url": "https://huggingface.co/spaces/wpwakanda/opensi/raw/main/index.html",
     "route": "spaces/wpwakanda/opensi",
     "served_bytes": 32760,
@@ -1377,7 +1377,7 @@
    "control": true,
    "host": "huggingface.co",
    "http": 401,
-   "route": "spaces/wpwakanda/zz2d3j888it",
+   "route": "spaces/wpwakanda/zzooh3brg2n",
    "taken": false
   },
   {
@@ -1557,7 +1557,7 @@
     "https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf",
     "https://github.com/openai/NavierStokesAndEuler"
    ],
-   "bytes": 403331,
+   "bytes": 403284,
    "date": "September 8, 2026",
    "date_iso": "2026-09-08",
    "http": 200,
@@ -1635,7 +1635,7 @@
    "rdap": 0
   }
  ],
- "read_at": "2026-12-18T19:35:18Z",
+ "read_at": "2026-12-18T19:57:39Z",
  "resolver": {
   "hosts": [
    {
@@ -1703,9 +1703,9 @@
    "control": [],
    "delegated": true,
    "ns": [
-    "d.gtld-servers.net.",
-    "e.gtld-servers.net.",
-    "h.gtld-servers.net."
+    "f.gtld-servers.net.",
+    "g.gtld-servers.net.",
+    "j.gtld-servers.net."
    ],
    "tld": "com"
   },
@@ -1713,9 +1713,9 @@
    "control": [],
    "delegated": true,
    "ns": [
-    "v2n1.nic.ai.",
+    "v0n1.nic.ai.",
     "v0n2.nic.ai.",
-    "v0n0.nic.ai."
+    "v2n1.nic.ai."
    ],
    "tld": "ai"
   }
