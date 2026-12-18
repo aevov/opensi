@@ -2,18 +2,19 @@
 
 This file is a register of placement. It states which surfaces this estate publishes carry the name
 Open SI, and how many times each carries it. Every row is read: `inventory.py` fetched the bytes of
-each route on 2026-12-16T08:26:46Z and counted the term in them, and `make_record.py` wrote the
+each route on 2026-12-18T19:37:12Z and counted the term in them, and `make_record.py` wrote the
 tables below from those rows.
 
-No row is at zero on this read. A read that produced one would publish that row: a placement
-register that lists only the placements states something untrue about its own coverage.
+The rows at zero are kept in the register. They are surfaces of this estate that do not carry the
+name, and a placement register that lists only the placements states something untrue about its own
+coverage.
 
 ## How the row set and each count are obtained
 
 - The surfaces are every Hugging Face or GitHub route named by the estate's own index page, together
-  with every Space in the owner's public listing. The index page was read as 131,160 bytes of
-  `https://huggingface.co/spaces/wpwakanda/aevov-site/raw/main/index.html`, which named 54 routes;
-  the listing at `https://huggingface.co/api/spaces?author=wpwakanda` answered 200 and carries 20
+  with every Space in the owner's public listing. The index page was read as 143,312 bytes of
+  `https://huggingface.co/spaces/wpwakanda/aevov-site/raw/main/index.html`, which named 58 routes;
+  the listing at `https://huggingface.co/api/spaces?author=wpwakanda` answered 200 and carries 23
   Spaces. A lane added to the estate index appears in this file on the next read with no edit to the
   instrument.
 - The card read is that surface's `README.md` at its repository route, and the page read is a
@@ -27,12 +28,12 @@ register that lists only the placements states something untrue about its own co
   fetched, so the three written forms of the name (`opensi`, `open si`, `open-si`) are counted by
   one rule.
 - A GitHub card is read at the branch that repository reports as its default, which is the Branch
-  column of the record table: main on 26 of 27 records, master on 1 of 27 records. Two shortcuts are
+  column of the record table: main on 28 of 29 records, master on 1 of 29 records. Two shortcuts are
   refused here. `HEAD` was measured on 2026-12-14 serving the pre-push card of two estate records
   minutes after both were pushed, which would register a placement published hours earlier as
   absent, and one typed branch answers 404 wherever the default has another name.
 - Two controls travel with the tables. A route assembled at random under the same namespace,
-  `spaces/wpwakanda/zz8snog1k3cx`, answered 401, which is the shape that separates a surface with
+  `spaces/wpwakanda/zz17vn3lebqx`, answered 401, which is the shape that separates a surface with
   nothing behind it from a surface that carries the name zero times. This record's own card,
   `aevov/opensi`, counted 30 occurrences; a counter reporting zero there is a broken counter rather
   than an absent placement, and the build stops on it.
@@ -43,26 +44,29 @@ register that lists only the placements states something untrue about its own co
 
 | Surface | Card | Index page | Served page | Card bytes |
 |---|---|---|---|---|
-| [wpwakanda/aevcoin](https://huggingface.co/spaces/wpwakanda/aevcoin) | 10 | 2 | 2 | 16,821 |
-| [wpwakanda/aevov-site](https://huggingface.co/spaces/wpwakanda/aevov-site) | 12 | 34 | 34 | 17,640 |
-| [wpwakanda/auf-library](https://huggingface.co/spaces/wpwakanda/auf-library) | 13 | 28 | 28 | 22,527 |
-| [wpwakanda/base20-agi-asi](https://huggingface.co/spaces/wpwakanda/base20-agi-asi) | 7 | 5 | 5 | 30,605 |
-| [wpwakanda/brax3-showcase](https://huggingface.co/spaces/wpwakanda/brax3-showcase) | 13 | 9 | 9 | 9,959 |
-| [wpwakanda/isomorphic-computing](https://huggingface.co/spaces/wpwakanda/isomorphic-computing) | 10 | 14 | 14 | 16,608 |
-| [wpwakanda/large-brain-model](https://huggingface.co/spaces/wpwakanda/large-brain-model) | 12 | 3 | 3 | 18,415 |
-| [wpwakanda/lattice-cryptography](https://huggingface.co/spaces/wpwakanda/lattice-cryptography) | 11 | 16 | 16 | 18,270 |
-| [wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience) | 11 | 12 | 12 | 24,839 |
+| [wpwakanda/aevcoin](https://huggingface.co/spaces/wpwakanda/aevcoin) | 10 | 2 | 2 | 19,119 |
+| [wpwakanda/aevov-site](https://huggingface.co/spaces/wpwakanda/aevov-site) | 12 | 34 | 34 | 20,667 |
+| [wpwakanda/auf-library](https://huggingface.co/spaces/wpwakanda/auf-library) | 13 | 28 | 28 | 25,747 |
+| [wpwakanda/base20-agi-asi](https://huggingface.co/spaces/wpwakanda/base20-agi-asi) | 7 | 5 | 5 | 33,436 |
+| [wpwakanda/brain-to-brain-interface](https://huggingface.co/spaces/wpwakanda/brain-to-brain-interface) | 1 | 12 | 12 | 5,773 |
+| [wpwakanda/brax3-showcase](https://huggingface.co/spaces/wpwakanda/brax3-showcase) | 13 | 9 | 9 | 12,099 |
+| [wpwakanda/geometric-reasoning](https://huggingface.co/spaces/wpwakanda/geometric-reasoning) | 4 | 15 | 15 | 6,713 |
+| [wpwakanda/isomorphic-computing](https://huggingface.co/spaces/wpwakanda/isomorphic-computing) | 10 | 14 | 14 | 18,927 |
+| [wpwakanda/large-brain-model](https://huggingface.co/spaces/wpwakanda/large-brain-model) | 12 | 3 | 3 | 22,227 |
+| [wpwakanda/lattice-cryptography](https://huggingface.co/spaces/wpwakanda/lattice-cryptography) | 11 | 16 | 16 | 24,207 |
+| [wpwakanda/laws-of-sentience](https://huggingface.co/spaces/wpwakanda/laws-of-sentience) | 11 | 12 | 12 | 30,654 |
 | [wpwakanda/openmeshwork](https://huggingface.co/spaces/wpwakanda/openmeshwork) | 6 | 27 | 27 | 7,912 |
-| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 26 | 43 | 46 | 6,202 |
-| [wpwakanda/philosophy-of-intelligence](https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence) | 11 | 24 | 24 | 17,072 |
+| [wpwakanda/opensi](https://huggingface.co/spaces/wpwakanda/opensi) | 26 | 43 | 46 | 9,552 |
+| [wpwakanda/philosophy-of-intelligence](https://huggingface.co/spaces/wpwakanda/philosophy-of-intelligence) | 11 | 24 | 24 | 19,388 |
 | [wpwakanda/qns](https://huggingface.co/spaces/wpwakanda/qns) | 10 | 9 | 9 | 12,061 |
 | [wpwakanda/quantum-internet](https://huggingface.co/spaces/wpwakanda/quantum-internet) | 10 | 9 | 9 | 9,545 |
-| [wpwakanda/quantum-typesafety](https://huggingface.co/spaces/wpwakanda/quantum-typesafety) | 10 | 7 | 7 | 13,560 |
-| [wpwakanda/quantum-web](https://huggingface.co/spaces/wpwakanda/quantum-web) | 11 | 10 | 10 | 12,031 |
+| [wpwakanda/quantum-typesafety](https://huggingface.co/spaces/wpwakanda/quantum-typesafety) | 10 | 7 | 7 | 15,881 |
+| [wpwakanda/quantum-web](https://huggingface.co/spaces/wpwakanda/quantum-web) | 11 | 10 | 10 | 15,860 |
 | [wpwakanda/sapienta-haven](https://huggingface.co/spaces/wpwakanda/sapienta-haven) | 2 | 5 | 5 | 7,868 |
-| [wpwakanda/thermics](https://huggingface.co/spaces/wpwakanda/thermics) | 2 | 20 | 20 | 15,042 |
-| [wpwakanda/universal-brain-model-library](https://huggingface.co/spaces/wpwakanda/universal-brain-model-library) | 11 | 8 | 8 | 10,836 |
-| [wpwakanda/yang-mills-priority](https://huggingface.co/spaces/wpwakanda/yang-mills-priority) | 9 | 20 | 20 | 9,349 |
+| [wpwakanda/speed-to-quantum](https://huggingface.co/spaces/wpwakanda/speed-to-quantum) | 3 | 12 | 12 | 6,558 |
+| [wpwakanda/thermics](https://huggingface.co/spaces/wpwakanda/thermics) | 2 | 20 | 20 | 17,696 |
+| [wpwakanda/universal-brain-model-library](https://huggingface.co/spaces/wpwakanda/universal-brain-model-library) | 11 | 8 | 8 | 13,459 |
+| [wpwakanda/yang-mills-priority](https://huggingface.co/spaces/wpwakanda/yang-mills-priority) | 9 | 20 | 20 | 14,932 |
 
 ## GitHub records
 
@@ -76,7 +80,7 @@ register that lists only the placements states something untrue about its own co
 | [Afolabi-LBM-170S-Lattice](https://github.com/aevov/Afolabi-LBM-170S-Lattice) | main | 16 | 9,303 |
 | [Afolabi-LBM-170T-Lattice](https://github.com/aevov/Afolabi-LBM-170T-Lattice) | main | 16 | 12,103 |
 | [APLO](https://github.com/aevov/APLO) | main | 16 | 15,777 |
-| [auf-papers](https://github.com/aevov/auf-papers) | master | 17 | 38,132 |
+| [auf-papers](https://github.com/aevov/auf-papers) | master | 17 | 38,026 |
 | [cr8os-brax3-showcase](https://github.com/aevov/cr8os-brax3-showcase) | main | 16 | 5,636 |
 | [cultural-structural-resonance](https://github.com/aevov/cultural-structural-resonance) | main | 9 | 10,904 |
 | [neuronance-the-worlds-only-neurological-resonance-framework](https://github.com/aevov/neuronance-the-worlds-only-neurological-resonance-framework) | main | 16 | 74,242 |
@@ -90,11 +94,13 @@ register that lists only the placements states something untrue about its own co
 | [quantum-mirror-theory](https://github.com/aevov/quantum-mirror-theory) | main | 16 | 9,923 |
 | [quantum-web-standards](https://github.com/aevov/quantum-web-standards) | main | 16 | 12,661 |
 | [sapienta-haven](https://github.com/aevov/sapienta-haven) | main | 1 | 15,076 |
+| [speed-to-quantum](https://github.com/aevov/speed-to-quantum) | main | 2 | 31,296 |
 | [thermics](https://github.com/aevov/thermics) | main | 9 | 12,822 |
 | [universal-brain-model](https://github.com/aevov/universal-brain-model) | main | 9 | 36,612 |
 | [wakanda-tech-3.0](https://github.com/aevov/wakanda-tech-3.0) | main | 16 | 10,616 |
 | [wakanda-tech-4.0](https://github.com/aevov/wakanda-tech-4.0) | main | 16 | 12,700 |
 | [wakanda-tech-5.0](https://github.com/aevov/wakanda-tech-5.0) | main | 18 | 12,690 |
+| [Worlds-Only-Lattice-and-Geometric-Reasoning-Protocol](https://github.com/aevov/Worlds-Only-Lattice-and-Geometric-Reasoning-Protocol) | main | 0 | 16,913 |
 
 ## Dataset cards
 
@@ -111,14 +117,14 @@ register that lists only the placements states something untrue about its own co
 
 ## What the register states today
 
-55 of 55 surfaces carry the name on their card, and 20 of the 20 Spaces carry it on their index
-page. By surface kind: Spaces: 20 read, 20 carrying, 0 at zero, 0 unreadable; GitHub records: 27
-read, 27 carrying, 0 at zero, 0 unreadable; Datasets: 8 read, 8 carrying, 0 at zero, 0 unreadable.
+59 of 60 surfaces carry the name on their card, and 23 of the 23 Spaces carry it on their index
+page. By surface kind: Spaces: 23 read, 23 carrying, 0 at zero, 0 unreadable; GitHub records: 29
+read, 28 carrying, 1 at zero, 0 unreadable; Datasets: 8 read, 8 carrying, 0 at zero, 0 unreadable.
 Routes that answered something other than 200 at this read: 0, each printed with its status rather
 than a count.
 
-The cards that do not carry it are 0 of 55, so no row printed above is without a term count on its
-card.
+The cards that do not carry it are 1 of 60:
+`aevov/Worlds-Only-Lattice-and-Geometric-Reasoning-Protocol`.
 
 ## Reading a row back
 
