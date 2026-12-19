@@ -6,20 +6,20 @@ fresh read disagree.
 
 | Read | Taken | Instrument | What it bounds |
 |---|---|---|---|
-| Holder inventory | 2026-12-18T19:57:39Z | `inventory.py` | The GitHub, Hugging Face, DNS, RDAP and served-title rows in NAME-INVENTORY.md |
+| Holder inventory | 2026-12-19T00:04:31Z | `inventory.py` | The GitHub, Hugging Face, DNS, RDAP and served-title rows in NAME-INVENTORY.md |
 | Conditions record | commit `4b1de42b0f25`, 2026-12-14 | `git show` over aevov/thermics | The 8 conditions and the status each row prints, including the 4 rows labelled not graded |
 | Source papers | commit `bdaa4c5` | `git show` plus `pdftotext` over aevov/auf-papers | The two definition sentences and the papers' own bound quoted in README.md |
 | Naming specification | commit `d2d095b` | `git show` over aevov/qns-specification | The register, resolve and extension route lines cited in README.md |
-| Resolver reachability | 2026-12-18T19:57:39Z | `inventory.py` | Whether the naming route is stated as live. On this read it is stated as specified and not reached |
-| Laws card | 2026-12-18T19:57:39Z | HTTP read of the Space's card bytes | The 30,654 bytes and the digest quoted for the six governance sentences |
-| Positioning | 2026-12-18T19:57:39Z | `inventory.py` | The two dated artefact rows and the bound sentence in POSITION.md. The deposit read took 1 ask |
-| Placement register | 2026-12-18T19:59:33Z | `inventory.py`, one fetch per surface route | The counts in ESTATE-MAP.md: 60 surfaces read, 59 carrying the name on their card, 1 at zero |
+| Resolver reachability | 2026-12-19T00:04:31Z | `inventory.py` | Whether the naming route is stated as live. On this read it is stated as specified and not reached |
+| Laws card | 2026-12-19T00:04:31Z | HTTP read of the Space's card bytes | The 35,034 bytes and the digest quoted for the six governance sentences |
+| Positioning | 2026-12-19T00:04:31Z | `inventory.py` | The two dated artefact rows and the bound sentence in POSITION.md. The deposit read took 1 ask |
+| Placement register | 2026-12-19T00:06:30Z | `inventory.py`, one fetch per surface route | The counts in ESTATE-MAP.md: 61 surfaces read, 59 carrying the name on their card, 2 at zero |
 | Condition census | commit `d37dce2d308c`, 2026-12-14 | `inventory.py`, one read of the C-06 dossier bytes at that commit | The 23 third-party artefact rows and 184 cell rows behind the counts in README.md and DESIGNATION.md, including the 0 cells that state a condition |
 
 | Route | Read on this date | Result of the read |
 |---|---|---|
-| aevov/opensi (held), aevov/open-si (not served) | 2026-12-18T19:57:39Z | the repository routes this designation is placed on |
-| 3 Space routes, each asked twice | 2026-12-18T19:57:39Z | 1 serves the pages this record routes to and 2 answer as absent, beside the random-slug control that separates a free route from a private one |
+| aevov/opensi (held), aevov/open-si (not served) | 2026-12-19T00:04:31Z | the repository routes this designation is placed on |
+| 3 Space routes, each asked twice | 2026-12-19T00:04:31Z | 1 serves the pages this record routes to and 2 answer as absent, beside the random-slug control that separates a free route from a private one |
 
 ## What moves when a read is re-taken
 
